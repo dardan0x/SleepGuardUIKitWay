@@ -16,8 +16,10 @@ on:
     - cron: "0 3 * * *"
 
 env:
-  # The pinned local simulator UDID doesn't exist on runners.
-  DESTINATION: platform=iOS Simulator,name=iPhone 17 Pro,OS=latest
+  # The pinned local simulator UDID doesn't exist on runners. The OS is pinned
+  # to the one the screen snapshots were recorded on (ADR 0015): another iOS
+  # draws differently. Same scale (@3x) as the local iPhone 16e.
+  DESTINATION: platform=iOS Simulator,name=iPhone 17 Pro,OS=26.2
   REFERENCE_BRAND: SleepGuard
 
 jobs:

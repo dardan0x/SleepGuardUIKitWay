@@ -54,6 +54,7 @@ let package = Package(
       dependencies: [
         "AppShell",
         .product(name: "SleepDomain", package: "Core"),
+        .product(name: "SleepDomainTestSupport", package: "Core"),
         .product(name: "ScreenKit", package: "Presentation"),
         .product(name: "SleepGuardDesignKit", package: "SleepGuardShared"),
       ],

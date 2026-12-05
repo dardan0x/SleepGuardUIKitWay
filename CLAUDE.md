@@ -133,7 +133,7 @@ Notes: `docs/architecture/concurrency.md`.
 
 - Swift Testing only. `SleepDomain` tests run on macOS with `swift test`; everything else on the pinned simulator.
 - What must have tests: policies, use cases, view models (with the fakes), mappers, adapters (against in-memory stores), coordinators (through `NavigatorSpy`), and brand bootstrap (every brand resolves every registration).
-- Views and controllers are not unit-tested. Keep logic out of them (view models, item builders, rules in `SleepCore`) so that this is acceptable.
+- Views and controllers are not unit-tested. Keep logic out of them (view models, item builders, rules in `SleepCore`) so that this is acceptable. How screens look is snapshot-tested per brand (`Apps/HostedTests/ScreenSnapshotTests.swift`, ADR 0015): a changed picture is re-recorded on purpose and reviewed.
 
 ## Working style
 
