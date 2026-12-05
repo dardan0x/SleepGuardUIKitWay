@@ -70,7 +70,7 @@ ALLOWED_IMPORTS = {
         # DeviceServices: the microphone permission and the start delay's notification.
         "AVFAudio", "UserNotifications",
     },
-    "AppShellTestSupport": {"AppShell", "UIKit", "SwiftUI", "ScreenKit", "SleepGuardDesignKit", "SleepDomain"},
+    "AppShellTestSupport": {"AppShell", "UIKit", "SwiftUI", "ScreenKit", "SleepGuardDesignKit", "SleepDomain", "SleepDomainTestSupport"},
 }
 
 # Every module under Packages/Features/. Screens are UIKit controllers on

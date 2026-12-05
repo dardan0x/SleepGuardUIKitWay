@@ -30,5 +30,7 @@ let project = Project(
     useLocalShared
       ? .local(path: "../SleepGuardShared")
       : .remote(url: "https://github.com/dardan0x/SleepGuardShared.git", requirement: .exact(sharedVersion)),
+    // The hosted tests' screen snapshots (ADR 0015).
+    .remote(url: "https://github.com/pointfreeco/swift-snapshot-testing", requirement: .exact("1.19.7")),
   ],
   targets: Brand.all.map(Target.app) + Brand.all.map(Target.hostedTests(in:)))

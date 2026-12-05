@@ -41,6 +41,8 @@ public extension Target {
       dependencies: [
         .package(product: "AppShell"),
         .package(product: "SleepGuardDesignKit"),
+        // Each brand picks its preferences store (`BrandConfiguration.preferences`).
+        .package(product: "SleepPersistenceAdapter"),
       ] + (brand.usesHealthKit ? [.package(product: "SleepHealthAdapter")] : []),
       settings: .settings(base: [
         "SWIFT_VERSION": "6.0",
@@ -65,7 +67,12 @@ public extension Target {
       bundleId: "\(brand.bundleId).hostedtests",
       deploymentTargets: .iOS("17.0"),
       sources: ["Apps/HostedTests/**"],
-      dependencies: [.target(name: brand.name)],
+      dependencies: [
+        .target(name: brand.name),
+        // Screen snapshots: the fakes they load from, and the library (ADR 0015).
+        .package(product: "SleepDomainTestSupport"),
+        .package(product: "SnapshotTesting"),
+      ],
       settings: .settings(base: [
         "SWIFT_VERSION": "6.0",
         "SWIFT_STRICT_CONCURRENCY": "complete",

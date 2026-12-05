@@ -2,7 +2,7 @@
 
 > Updated by the AI after every task. This is the source of truth for project state.
 
-Last updated: 2026-11-26
+Last updated: 2026-12-04
 
 ---
 
@@ -10,14 +10,14 @@ Last updated: 2026-11-26
 
 | Metric | Count |
 |--------|-------|
-| Features | 14 |
-| Done | 12 |
+| Features | 15 |
+| Done | 13 |
 | In Progress | 2 |
 | Backlog | 0 |
 | Blocked | 0 |
 | — | — |
-| Total Tasks | 87 |
-| Tasks Done | 86 |
+| Total Tasks | 88 |
+| Tasks Done | 87 |
 | Tasks In Progress | 1 |
 | Tasks Blocked | 0 |
 | Tasks Backlog | 0 |
@@ -42,6 +42,7 @@ Last updated: 2026-11-26
 | F11 | UIKit screen containers | P2 | Done | 1/1 | ██████████ 100% | [tracker](trackers/f11-uikit-screen-containers.md) |
 | F12 | View models and factories | P2 | Done | 1/1 | ██████████ 100% | [tracker](trackers/f12-view-models.md) |
 | F13 | Architecture review fixes | P0/P1 | Done | 24/24 | ██████████ 100% | [tracker](trackers/f13-architecture-review.md) |
+| F14 | Snapshot tests | P2 | Done (CI on iOS 26.2 unverified) | 1/1 | ██████████ 100% | [tracker](trackers/f14-snapshot-tests.md) |
 
 ## Currently Active
 
@@ -65,6 +66,7 @@ Last updated: 2026-11-26
 
 | Date | Task | Event | Notes |
 |------|------|-------|-------|
+| 2026-12-04 | F14-T1 | Completed | Screen snapshots per brand, swift-snapshot-testing 1.19.7 (ADR 0015). Branch `feature/f14/t1-snapshot-tests` |
 | 2026-11-27 | F13-T24 | Completed | Role suffixes `…Port`, `…UseCase`, `…Adapter` (ADR 0014). Branch `feature/f13/t24-role-suffixes` |
 | 2026-11-27 | F13-T23 | Completed | README for the current architecture. Branch `feature/f13/t23-readme` |
 | 2026-11-26 | F13-T22 | Completed | Shared 0.37.0: explicit imports, no re-exports; rule 10. Branch `feature/f13/t22-explicit-imports` |
