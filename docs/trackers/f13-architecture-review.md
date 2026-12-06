@@ -50,6 +50,7 @@ Fixes this app's verdicts from the principal-level architecture review of the th
 | F13-T22 | Explicit imports, no re-exports (shared 0.37.0) | Refactor | Done | T21 | Features, AppShell, scripts |
 | F13-T23 | README for the current architecture | Docs | Done | T22 | README |
 | F13-T24 | Role suffixes: `…Port`, `…UseCase`, `…Adapter` (types and adapter modules) | Refactor | Done | T23 | SleepDomain, Adapters, features, AppShell, Apps, Tuist, scripts, docs |
+| F13-T26 | The brand's composition makes the Health port; `BrandConfiguration` is only values | Refactor | Done | T24 | AppShell, Apps, Tuist, docs |
 
 ## Task Details
 
@@ -426,3 +427,10 @@ The owner's call: a type's role belongs in its name (ADR 0014).
 - Unchanged: fakes, factory methods (`makeHealthAccess()`), properties, the shared `SleepAudioKit` types behind the audio ports, historical docs.
 - AGENTS/CLAUDE state the rule; README (diagram realigned), ARCHITECTURE, COMPARISON, `docs/architecture/*` use the new names.
 - Verified: four brands build, all lanes (81 / 33 / 19 / 57 / 83, 13 per brand), layering, view size, strings. `swiftformat --lint` flags `SnoreInterrupter.swift:11` (`modifierOrder`), which was already there before this change. Branch `feature/f13/t24-role-suffixes`
+
+### F13-T26 — The brand's composition makes the Health port
+
+The owner's call: a configuration shouldn't hold an adapter (ADR 0006, amended).
+- `BrandConfiguration` is only plain values. `BrandComposition` requires `makeHealthAccess()`, with no default; Lite returns `nil`.
+- The container's `healthAccess` is `.cached`. Brand targets declare `SleepDomain` for the port type.
+- Verified: all lanes, every brand's in-app tests (snapshots included), layering, view size, strings. `swiftformat --lint` flags `TestBrand.swift` and `SnoreInterrupter.swift`, both already flagged before this change. Branch `feature/f13/t26-brand-health-port`

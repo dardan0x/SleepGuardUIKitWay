@@ -50,7 +50,7 @@ enum ScreenSnapshots {
     container.checkpointStore.register { FakeRecordingCheckpointStore() }
     let preferences = FakePreferencesStore()
     container.preferencesStore.register { preferences }
-    let health: (any HealthAccessPort)? = brand.configuration.health == nil ? nil : FakeHealthAccess(granted: false)
+    let health: (any HealthAccessPort)? = brand.makeHealthAccess() == nil ? nil : FakeHealthAccess(granted: false)
     container.healthAccess.register { health }
     container.makeAudioCapture.register { { FakeAudioCapture() } }
     container.deviceServices.register {

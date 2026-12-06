@@ -1,4 +1,5 @@
 import AppShell
+import SleepDomain
 import SleepGuardDesignKit
 import SleepHealthAdapter
 
@@ -8,11 +9,14 @@ nonisolated struct SleepGuardBrand: BrandComposition {
   let configuration = BrandConfiguration(
     theme: .sleepGuard,
     tabs: [.statistics, .history, .settings, .learn],
-    health: SleepHealthAdapter.makeHealthAccess(),
     appStoreID: nil,
     snoreInterrupter: true,
     // No Learn page yet: the tab shows "No content available".
     learnURL: nil)
+
+  func makeHealthAccess() -> (any HealthAccessPort)? {
+    SleepHealthAdapter.makeHealthAccess()
+  }
 }
 
 let appBrand = SleepGuardBrand()

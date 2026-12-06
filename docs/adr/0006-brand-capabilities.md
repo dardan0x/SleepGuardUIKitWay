@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-11-17
-- **Task:** F8-T1
+- **Task:** F8-T1; amended by F13-T26 (2026-12-06)
 
 ## Context
 
@@ -17,6 +17,14 @@ Settings is the first screen whose rows differ by brand. SleepGuard and Nocturne
 - **Every brand states every value.** The initializer has no defaults, so a new capability is a compile error in each brand until it decides.
 - **No flag for what no brand has.** There's no Watch app, so there's no `watch` flag: the shell passes no Watch section to the shared Settings content. A Watch brand would add the port then.
 - Brand differences are still read only in the container, coordinators and composers, never in a feature (`if brand ==` stays banned).
+
+### Amendment (2026-12-06, F13-T26): the composition makes the port
+
+`health` moved out of `BrandConfiguration` to a `BrandComposition` method, `makeHealthAccess() -> (any HealthAccessPort)?`. The configuration mixed plain values with one live service, while the protocol had `configuration` as its only requirement. Now the configuration is only values, and the composition wires what only the brand target can link. Names below and above are the original ones.
+
+- The container's `healthAccess` is `.cached`: it calls the method once and owns the instance the configuration used to hold.
+- Still no defaults. A default returning the adapter would make the shell link HealthKit in every brand; a default returning `nil` would let a brand forget Health and still compile.
+- The cost: brand targets declare and import `SleepDomain` to name the port type, Lite included, and the brands with Health repeat a one-line method.
 
 ## Consequences
 

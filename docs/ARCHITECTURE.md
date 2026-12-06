@@ -73,7 +73,7 @@ The eight features are History, SessionDetail, Statistics, Recording, Settings, 
 | `ScreenKit` (Presentation) | 6 / 615 | `ScreenController` (every screen's base: chrome, background, theme, one state child), `ContentListController` (a self-sizing UIKit list), `ScreenChrome`, `Navigator`, theme fonts for UIKit | |
 | Features | 60 / 3,737 | 22 UIKit screens (ADR 0007): collection views, a page view controller, a segmented control and alerts around the shared SwiftUI content. Each has a view model (ADR 0008, checked) that holds its state, calls the use cases and routes and says which alert is due, with no UI imports. Each screen has a `Dependencies` and a `Routes` value | Navigate, present anything but an alert, persist, inject, or touch `UIApplication`; import UI in a view model (checked) |
 | `AppShell` | 31 / 2,350 | Launch and links, the composition root (`AppComposition`, ADR 0009), 6 flows with their navigation helpers, coordinators, factories, the Factory container (33 registrations) | Be imported by anything but the apps and its test support |
-| Apps | 4 brands | `Brand.swift`: one `BrandConfiguration` each; assets; Info.plist from the Tuist brand list | Contain logic |
+| Apps | 4 brands | `Brand.swift`: one `BrandComposition` each; assets; Info.plist from the Tuist brand list | Contain logic |
 
 ## How a screen comes up: a night's detail
 
@@ -91,13 +91,13 @@ Every screen follows this shape: intent out through `Routes`, data in through `D
 
 ## Brands
 
-`BrandConfiguration` (AppShell) is the only place brands differ at runtime. Each brand states every value; the initializer has no defaults (ADR 0006):
+`BrandComposition` (AppShell) is the only place brands differ at runtime: plain values in its `configuration`, and `makeHealthAccess()` for the one port only some brands link. Each brand states all of them; nothing has a default (ADR 0006):
 
 | Value | SleepGuard | Nocturne | Lite | Dawn |
 |---|---|---|---|---|
 | `theme` | SleepGuard's | violet, amber for recording, rounded type, softer corners | teal | warm sunrise |
 | `tabs` | Statistics, History, Settings, Learn | History, Statistics, Settings, Learn | Statistics, History, Settings | Statistics, History, Settings |
-| `health` (a port, or `nil`) | `SleepHealthAdapter` | `SleepHealthAdapter` | `nil`: no HealthKit linked, no stages, no Health rows or onboarding page | `SleepHealthAdapter` |
+| `makeHealthAccess()` (a port, or `nil`) | `SleepHealthAdapter` | `SleepHealthAdapter` | `nil`: no HealthKit linked, no stages, no Health rows or onboarding page | `SleepHealthAdapter` |
 | `snoreInterrupter` | on | on | off | off |
 | `learnURL` | `nil` for now | `nil` for now | no tab | no tab |
 | `appStoreID` | `nil` | `nil` | `nil` | `nil` |

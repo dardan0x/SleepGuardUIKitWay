@@ -153,7 +153,7 @@ extension Container {
 
   /// The brand's Apple Health, or `nil` (Lite doesn't link HealthKit).
   var healthAccess: Factory<(any HealthAccessPort)?> {
-    self { self.brand().configuration.health }
+    self { self.brand().makeHealthAccess() }.cached
   }
 
   /// Makes the Snore Interrupter's sounds, or `nil` in a brand without it.
