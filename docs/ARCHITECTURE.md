@@ -2,7 +2,7 @@
 
 SleepGuardUIKitWay is SleepGuard (a SwiftUI sleep and snoring app) rebuilt the way a large UIKit team would build it. UIKit owns the app and its navigation, SwiftUI draws the screens, the business rules sit in a domain core behind ports, and four brands ship from one codebase. The rules, strings, design kit and screen layouts are shared with SleepGuard through a separate repo, so both apps compute and draw the same things from the same inputs.
 
-Everything below was checked against the code on 2026-11-26 (shared release 0.37.0). Counts and names come from the source, not from the plans.
+Everything below was checked against the code on 2026-11-26 (shared release 0.37.0; F15 added on 2026-12-07). Counts and names come from the source, not from the plans.
 
 ## Module graph
 
@@ -48,7 +48,7 @@ graph TD
   DesignKit --> SleepStrings
   DesignKit --> SleepCore
 
-  subgraph Shared["SleepGuardShared, pinned 0.37.0"]
+  subgraph Shared["SleepGuardShared, pinned 0.38.0"]
     SleepCore
     SleepStore
     SleepAudioKit
@@ -87,7 +87,7 @@ Every screen follows this shape: intent out through `Routes`, data in through `D
 
 ## Launch and links
 
-`AppShell.bootstrap(brand:)` builds the brand's `AppComposition` (its own container, the brand registered first) and its `AppCoordinator`. The coordinator shows only "We couldn't open your sleep data" when the nights database didn't open (ADR 0010); otherwise the onboarding or the tabs, then a night left unfinished, stale scores recomputed, the storage limits and the briefing. Links (`<scheme>://start`, `session/<id>`, `last7nights`) reach it from the scene delegate as an `AppRoute`, and wait while a night records or a sheet is up (ADR 0012).
+`AppShell.bootstrap(brand:)` builds the brand's `AppComposition` (its own container, the brand registered first) and its `AppCoordinator`. The coordinator shows only "We couldn't open your sleep data" when the nights database didn't open (ADR 0010); otherwise the onboarding or the tabs, then a night left unfinished, stale scores recomputed, the briefing, new clips measured (ADR 0016) and the storage limits. Links (`<scheme>://start`, `session/<id>`, `last7nights`) reach it from the scene delegate as an `AppRoute`, and wait while a night records or a sheet is up (ADR 0012).
 
 ## Brands
 
@@ -99,6 +99,7 @@ Every screen follows this shape: intent out through `Routes`, data in through `D
 | `tabs` | Statistics, History, Settings, Learn | History, Statistics, Settings, Learn | Statistics, History, Settings | Statistics, History, Settings |
 | `makeHealthAccess()` (a port, or `nil`) | `SleepHealthAdapter` | `SleepHealthAdapter` | `nil`: no HealthKit linked, no stages, no Health rows or onboarding page | `SleepHealthAdapter` |
 | `snoreInterrupter` | on | on | off | off |
+| `snoringPatterns` | on | off | off | off |
 | `learnURL` | `nil` for now | `nil` for now | no tab | no tab |
 | `appStoreID` | `nil` | `nil` | `nil` | `nil` |
 

@@ -87,6 +87,27 @@ struct StatisticsFlowTests {
     #expect((presented as? SleepStagesInfoViewController)?.viewModel.breakdown == stages)
   }
 
+  @Test func snoringPatternsIsASheetInABrandThatHasIt() throws {
+    let spy = NavigatorSpy()
+    let container = Container.test(brand: TestBrand(snoringPatterns: true))
+    let flow = AppComposition(container: container).statisticsFlow(navigator: spy, onStartRecording: {})
+    flow.start()
+    let viewModel = try dashboard(spy).viewModel
+    #expect(viewModel.hasSnoringPatterns)
+    viewModel.showSnoringPatterns()
+    guard case let .present(presented, style) = try #require(spy.calls.last) else { throw Failure.noRoot }
+    #expect(style == .sheet(detents: [.large]))
+    let sheet = try #require(presented as? SnoringPatternsViewController)
+    sheet.viewModel.close()
+    #expect(spy.calls.last == .dismiss(sheet))
+  }
+
+  @Test func aBrandWithoutSnoringPatternsHasNoCard() throws {
+    let (flow, spy) = makeFlow()
+    flow.start()
+    #expect(try !dashboard(spy).viewModel.hasSnoringPatterns)
+  }
+
   @Test func startRecordingGoesToTheAppCoordinator() throws {
     var requests = 0
     let (flow, spy) = makeFlow { requests += 1 }

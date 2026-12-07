@@ -227,7 +227,7 @@ Each module imports the narrowest shared product it needs (from the manifests), 
 |---|---|---|---|
 | `SleepDomain` | SleepCore | `Night`, `NightSummary`, `SleepScoreConfig`, `DetectionEngine`, `LiveSampleClassifier`, `SampleDecimator`, `CaptureSample`, `StorageSweep`, `NightFiles`, `RawRecording`, `BriefingEngine`, `BriefingSchedule`, `ProfilePrompt` | **Domain model.** Ports and use cases are typed in these entities. `RecordingSession` decimates the capture to 20 Hz, classifies each sample with `LiveSampleClassifier` (the same as SleepGuard's) and streams it into the shared `DetectionEngine` actor. Use cases call the shared rules (storage sweep, briefing, profile prompt) instead of reimplementing them |
 | `SleepPersistenceAdapter` | SleepCore, SleepStore, SleepFiles, SleepSettings, SleepLogging | `NightRecord`, `NightEventRecord`, `SleepStoreSchema`, `NightCheckpoint`, `ProfileFile`, `LifestyleLogFile`, `ClipFolder`, `RawLogFile`, `PreferencesDefaults` | **Shared implementations behind this app's ports.** The repository actor stores the shared records (one schema with SleepGuard) and returns `Night` values; the file stores wrap the shared files. The summary is stored next to the night, so lists never load events |
-| `SleepAudioAdapter` | SleepCore, SleepAudioKit | `CaptureEngine`, `ClipPlayerEngine`, `ClipWaveform`, `MelodyPlayback`, `MelodyRecording`, `MelodyFiles`, `SampleClip` | **Shared audio behind the ports.** `KitConformances.swift` conforms the kit's types to `AudioCapturePort`, `ClipPlayerPort`, `ClipWaveformSourcePort` and the melody ports; the factories build them |
+| `SleepAudioAdapter` | SleepCore, SleepAudioKit | `CaptureEngine`, `ClipPlayerEngine`, `ClipWaveform`, `ClipSnores`, `MelodyPlayback`, `MelodyRecording`, `MelodyFiles`, `SampleClip` | **Shared audio behind the ports.** `KitConformances.swift` conforms the kit's types to `AudioCapturePort`, `ClipPlayerPort`, `ClipWaveformSourcePort`, `ClipSnoreSourcePort` and the melody ports; the factories build them |
 | `SleepHealthAdapter` | SleepCore, SleepHealthKit, SleepLogging | `HealthKitSleep`, `SleepStageSegment`, `Night` | **Shared mapping** of a night to Apple Health and of stages back, behind `SleepStageSourcePort` / `HealthAccessPort` |
 | `ScreenKit` | DesignKit | `Theme` | **Theming.** `ScreenController` sets the brand's `Theme` in the environment of everything a screen hosts, and gives UIKit text the theme's font |
 | Features | ContentKit, DesignKit, SleepStrings, SleepCore | Content views and pieces (`NightDayCard`, `NightDetailHeader`, `OnboardingPageView`, `StatisticsDashboardContent`, `BedsideClockContent`, `SettingsContent`, …), `Theme`, `Strings` | **Drawing.** Each UIKit screen owns loading, state, alerts and its `Routes`, and hosts shared views as cells, pages or its whole content (ADR 0007). Every target imports and declares each kit it uses; nothing is re-exported |
@@ -246,7 +246,7 @@ The shared package contains no ports, dependency injection, navigation or lifecy
 
 | Mode | Command | Resolves to |
 |---|---|---|
-| Release (default, CI) | `tuist generate` | The exact pinned version (`0.37.0`) |
+| Release (default, CI) | `tuist generate` | The exact pinned version (`0.38.0`) |
 | Local | `TUIST_SHARED_LOCAL=1 tuist generate` | `../SleepGuardShared`, so changes there build immediately |
 
 Both modes use the same package identity, so manifests don't change between them. Adopting a new release means running `sh scripts/bump-shared.sh <version>` and then the full suite.

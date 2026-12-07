@@ -1,13 +1,15 @@
+import FactoryKit
 import ScreenKit
 import SleepCore
+import SleepDomain
 import SleepStrings
-import StatisticsFeature
 import Testing
 import UIKit
 @testable import AppShell
 @testable import HistoryFeature
 @testable import SessionDetailFeature
 @testable import SettingsFeature
+@testable import StatisticsFeature
 
 /// Each screen as the running brand draws it, from its factory over fakes
 /// (ADR 0015). The view model loads first, then the picture is taken, so
@@ -64,6 +66,21 @@ struct ScreenSnapshotTests {
         as? SettingsViewController)
     await screen.viewModel.load()
     try await ScreenSnapshots.assertMatches(screen)
+  }
+
+  /// Only in a brand that has it.
+  @Test func snoringPatterns() async throws {
+    let container = try ScreenSnapshots.container()
+    guard container.brand().configuration.snoringPatterns else { return }
+    container.loadSnoringPatterns.register {
+      LoadSnoringPatternsUseCase(sessions: container.sessionRepository(), now: { ScreenSnapshots.today })
+    }
+    let screen = try #require(
+      StatisticsFactory(container: container).makeSnoringPatterns(routes: SnoringPatternsRoutes(close: {}))
+        as? SnoringPatternsViewController)
+    screen.viewModel.turnOn()
+    await screen.viewModel.working?.value
+    try await ScreenSnapshots.assertMatches(screen, largeTitle: false)
   }
 
   /// Follows the nights until the list has arrived.

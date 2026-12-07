@@ -13,6 +13,8 @@ final class StatisticsFlow: NightDetailHosting {
   let nightDetail: NightDetailNavigation
   private let screens: StatisticsFactory
   private let settings: SettingsFactory
+  /// Whether the brand has Snoring Patterns.
+  private let hasSnoringPatterns: Bool
   private let preferences: any PreferencesStorePort
   private let onStartRecording: @MainActor () -> Void
   /// Counting a dismissed profile prompt; awaited by tests.
@@ -22,6 +24,7 @@ final class StatisticsFlow: NightDetailHosting {
     navigator: any Navigator,
     screens: StatisticsFactory,
     settings: SettingsFactory,
+    hasSnoringPatterns: Bool,
     preferences: any PreferencesStorePort,
     nightDetail: NightDetailNavigation,
     onStartRecording: @escaping @MainActor () -> Void)
@@ -29,12 +32,17 @@ final class StatisticsFlow: NightDetailHosting {
     self.navigator = navigator
     self.screens = screens
     self.settings = settings
+    self.hasSnoringPatterns = hasSnoringPatterns
     self.preferences = preferences
     self.nightDetail = nightDetail
     self.onStartRecording = onStartRecording
   }
 
   func start() {
+    var openSnoringPatterns: (@MainActor () -> Void)?
+    if hasSnoringPatterns {
+      openSnoringPatterns = { [weak self] in self?.showSnoringPatterns() }
+    }
     navigator.setRoot(screens.makeDashboard(
       routes: StatisticsRoutes(
         startRecording: { [weak self] in self?.onStartRecording() },
@@ -42,6 +50,7 @@ final class StatisticsFlow: NightDetailHosting {
         showCalendar: { [weak self] in self?.showCalendar() },
         showLastSevenNights: { [weak self] in self?.showLastSevenNights() },
         showStagesInfo: { [weak self] stages in self?.nightDetail.showStagesInfo(stages) },
+        showSnoringPatterns: openSnoringPatterns,
         openProfile: { [weak self] in self?.openProfile() },
         dismissProfilePrompt: { [weak self] in self?.dismissProfilePrompt() })))
   }
@@ -50,6 +59,12 @@ final class StatisticsFlow: NightDetailHosting {
   private func openProfile() {
     navigator.present(style: .sheet(detents: [.large])) { close in
       settings.makeProfileEditor(routes: ProfileEditorRoutes(close: close))
+    }
+  }
+
+  private func showSnoringPatterns() {
+    navigator.present(style: .sheet(detents: [.large])) { close in
+      screens.makeSnoringPatterns(routes: SnoringPatternsRoutes(close: close))
     }
   }
 

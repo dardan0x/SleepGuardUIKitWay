@@ -58,7 +58,8 @@ public final class AppComposition {
   func statisticsFlow(navigator: any Navigator, onStartRecording: @escaping @MainActor () -> Void) -> StatisticsFlow {
     StatisticsFlow(
       navigator: navigator, screens: StatisticsFactory(container: container),
-      settings: SettingsFactory(container: container), preferences: container.preferencesStore(),
+      settings: SettingsFactory(container: container),
+      hasSnoringPatterns: brand.configuration.snoringPatterns, preferences: container.preferencesStore(),
       nightDetail: nightDetail(navigator: navigator), onStartRecording: onStartRecording)
   }
 

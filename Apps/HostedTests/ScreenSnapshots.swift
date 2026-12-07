@@ -19,7 +19,7 @@ import UIKit
 @MainActor
 enum ScreenSnapshots {
   /// Thursday 29 October 2026, 18:13 UTC: the nights end the evening before.
-  static let today = Date(timeIntervalSinceReferenceDate: 815_000_000)
+  nonisolated static let today = Date(timeIntervalSinceReferenceDate: 815_000_000)
 
   static var calendar: Calendar {
     var calendar = Calendar(identifier: .gregorian)

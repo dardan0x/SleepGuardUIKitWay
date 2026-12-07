@@ -82,6 +82,18 @@ let package = Package(
         .swiftLanguageMode(.v6),
         .defaultIsolation(MainActor.self),
       ]),
+    .testTarget(
+      name: "StatisticsFeatureTests",
+      dependencies: [
+        "StatisticsFeature",
+        .product(name: "SleepDomain", package: "Core"),
+        .product(name: "SleepDomainTestSupport", package: "Core"),
+        .product(name: "SleepCore", package: "SleepGuardShared"),
+      ],
+      swiftSettings: [
+        .swiftLanguageMode(.v6),
+        .defaultIsolation(MainActor.self),
+      ]),
     .target(
       name: "SettingsFeature",
       dependencies: [
