@@ -10,10 +10,10 @@ public nonisolated struct TestBrand: BrandComposition {
   private let health: (any HealthAccessPort)?
 
   public init(
-    theme: Theme = .sleepGuard, tabs: [AppTab] = AppTab.allCases, health: (any HealthAccessPort)? = nil, appStoreID: String? = nil, snoreInterrupter: Bool = false, learnURL: URL? = nil) {
+    theme: Theme = .sleepGuard, tabs: [AppTab] = AppTab.allCases, health: (any HealthAccessPort)? = nil, appStoreID: String? = nil, snoreInterrupter: Bool = false, snoringPatterns: Bool = false, learnURL: URL? = nil) {
         configuration = BrandConfiguration(
             theme: theme, tabs: tabs, appStoreID: appStoreID,
-            snoreInterrupter: snoreInterrupter, learnURL: learnURL)
+            snoreInterrupter: snoreInterrupter, snoringPatterns: snoringPatterns, learnURL: learnURL)
         self.health = health
     }
 

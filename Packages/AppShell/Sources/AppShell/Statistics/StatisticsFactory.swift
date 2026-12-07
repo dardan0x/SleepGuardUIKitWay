@@ -22,6 +22,17 @@ struct StatisticsFactory {
       chrome: ScreenChrome(title: Strings.tabStatistics, hidesNavigationBar: true))
   }
 
+  /// The sheet draws its own title and close button: no bar.
+  func makeSnoringPatterns(routes: SnoringPatternsRoutes) -> UIViewController {
+    let measure = container.measureSnores()
+    let dependencies = SnoringPatternsDependencies(
+      preferences: container.preferencesStore(), loadPatterns: container.loadSnoringPatterns(),
+      measureSnores: { await measure.runLoggingFailure() })
+    return SnoringPatternsViewController(
+      viewModel: SnoringPatternsViewModel(dependencies: dependencies, routes: routes), theme: container.theme(),
+      chrome: ScreenChrome(hidesNavigationBar: true))
+  }
+
   func makeTrends() -> UIViewController {
     TrendsViewController(
       viewModel: NightsViewModel(dependencies: dependencies), theme: container.theme(),

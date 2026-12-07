@@ -8,7 +8,8 @@ import UIKit
 /// The dashboard, drawn from `StatisticsViewModel`: the shared
 /// `StatisticsDashboardContent` (same as SleepGuard's) in a UIKit list, with
 /// the profile prompt above it when asked for, the latest night's sleep
-/// stages in its slot, and Start Recording pinned below. The shared title row
+/// stages and the Snoring Patterns card in its slot, and Start Recording
+/// pinned below. The shared title row
 /// with the Calendar button stays above every state (the bar is hidden).
 public final class StatisticsViewController: ScreenController {
   let viewModel: StatisticsViewModel
@@ -90,6 +91,9 @@ public final class StatisticsViewController: ScreenController {
           SleepStagesCard(breakdown: stages, start: dashboard.latest.start, duration: dashboard.latest.duration) {
             viewModel.showStagesInfo(stages)
           }
+        }
+        if viewModel.hasSnoringPatterns {
+          SnoringPatternsCard { viewModel.showSnoringPatterns() }
         }
       }
     }))

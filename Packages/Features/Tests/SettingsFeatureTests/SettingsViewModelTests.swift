@@ -10,7 +10,8 @@ import Testing
 @MainActor
 struct SettingsViewModelTests {
   private func viewModel(
-    _ store: FakePreferencesStore, health: (any HealthAccessPort)? = nil) -> SettingsViewModel
+    _ store: FakePreferencesStore, health: (any HealthAccessPort)? = nil,
+    measureSnores: (@MainActor () async -> Void)? = nil) -> SettingsViewModel
   {
     let sessions = FakeSessionRepository()
     let files = FakeSessionFileStore()
@@ -20,6 +21,7 @@ struct SettingsViewModelTests {
         preferences: store, health: health,
         enforceStorageLimits: EnforceStorageLimitsUseCase(
           sessions: sessions, files: files, checkpoints: checkpoints, preferences: store),
+        measureSnores: measureSnores,
         deleteAllData: DeleteAllDataUseCase(sessions: sessions, files: files, checkpoints: checkpoints),
         version: "1.0", microphone: { .granted }, requestMicrophone: { true },
         notifications: { .granted }, requestNotifications: { true }, showsDebugRows: false),
@@ -35,6 +37,35 @@ struct SettingsViewModelTests {
     await viewModel.working?.value
     #expect(await store.preferences.maxDays == 20)
     #expect(viewModel.preferences?.maxDays == 20)
+  }
+
+  @Test func snoringPatternsIsSavedBeforeMeasuring() async {
+    let store = FakePreferencesStore()
+    var seen: [Bool] = []
+    let viewModel = viewModel(store, measureSnores: { await seen.append(store.preferences.snoringPatternsEnabled) })
+    await viewModel.load()
+    #expect(viewModel.hasSnoringPatterns)
+    viewModel.setSnoringPatterns(true)
+    await viewModel.measuring?.value
+    viewModel.setSnoringPatterns(false)
+    await viewModel.measuring?.value
+    #expect(seen == [true, false])
+  }
+
+  /// Snoring Patterns can be turned on from Statistics while Settings is
+  /// loaded: coming back reads it, so the next change here keeps it.
+  @Test func aChangeMadeElsewhereSurvivesTheNextChange() async {
+    let store = FakePreferencesStore()
+    let viewModel = viewModel(store)
+    await viewModel.load()
+    var elsewhere = await store.load()
+    elsewhere.snoringPatternsEnabled = true
+    await store.save(elsewhere)
+
+    await viewModel.load()
+    viewModel.change { $0.maxDays = 10 }
+    await viewModel.working?.value
+    #expect(await store.preferences.snoringPatternsEnabled)
   }
 
   @Test func aLowerStorageLimitAsksFirst() async {

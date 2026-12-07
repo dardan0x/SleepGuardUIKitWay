@@ -12,6 +12,7 @@ nonisolated struct SleepGuardLiteBrand: BrandComposition {
     tabs: [.statistics, .history, .settings],
     appStoreID: nil,
     snoreInterrupter: false,
+    snoringPatterns: false,
     learnURL: nil)
 
   func makeHealthAccess() -> (any HealthAccessPort)? {

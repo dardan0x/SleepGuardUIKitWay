@@ -135,11 +135,7 @@ final class RecordingFlow {
   /// is logged; the night is saved.
   private func measureAndEnforceLimits() {
     cleanup = Task { [measureSnores, enforceStorageLimits] in
-      do {
-        try await measureSnores()
-      } catch {
-        Log.storage.error("Measuring clips failed: \(error.localizedDescription, privacy: .public)")
-      }
+      await measureSnores.runLoggingFailure()
       do {
         try await enforceStorageLimits()
       } catch {

@@ -15,6 +15,9 @@ public struct SettingsDependencies {
   /// Apple Health, when the brand has it: its Settings rows depend on it.
   public var health: (any HealthAccessPort)?
   public var enforceStorageLimits: EnforceStorageLimitsUseCase
+  /// Brings the clip measurements in line with the Snoring Patterns setting;
+  /// `nil` in a brand without it: no row.
+  public var measureSnores: (@MainActor () async -> Void)?
   public var deleteAllData: DeleteAllDataUseCase
   /// "1.4.0".
   public var version: String
@@ -30,6 +33,7 @@ public struct SettingsDependencies {
     preferences: any PreferencesStorePort,
     health: (any HealthAccessPort)?,
     enforceStorageLimits: EnforceStorageLimitsUseCase,
+    measureSnores: (@MainActor () async -> Void)?,
     deleteAllData: DeleteAllDataUseCase,
     version: String,
     microphone: @escaping @MainActor () -> PermissionState,
@@ -41,6 +45,7 @@ public struct SettingsDependencies {
     self.preferences = preferences
     self.health = health
     self.enforceStorageLimits = enforceStorageLimits
+    self.measureSnores = measureSnores
     self.deleteAllData = deleteAllData
     self.version = version
     self.microphone = microphone

@@ -12,6 +12,10 @@ struct SettingsFactory {
 
   func make(routes: SettingsRoutes) -> UIViewController {
     let device = container.deviceServices()
+    var measureSnores: (@MainActor () async -> Void)?
+    if container.brand().configuration.snoringPatterns {
+      measureSnores = { [measure = container.measureSnores()] in await measure.runLoggingFailure() }
+    }
     #if DEBUG
     let showsDebugRows = true
     #else
@@ -21,6 +25,7 @@ struct SettingsFactory {
       preferences: container.preferencesStore(),
       health: container.healthAccess(),
       enforceStorageLimits: container.enforceStorageLimits(),
+      measureSnores: measureSnores,
       deleteAllData: container.deleteAllData(),
       version: device.appVersion(),
       microphone: device.microphone,

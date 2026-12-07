@@ -28,6 +28,8 @@ public final class StatisticsViewModel {
     self.routes = routes
   }
 
+  public var hasSnoringPatterns: Bool { routes.showSnoringPatterns != nil }
+
   /// Follows the nights until cancelled. The dashboard is built from
   /// summaries (no stages), so the latest night is read again whenever its
   /// summary changes (stages added on opening it change its score).
@@ -72,6 +74,10 @@ public final class StatisticsViewModel {
 
   public func showStagesInfo(_ stages: SleepStageBreakdown) {
     routes.showStagesInfo(stages)
+  }
+
+  public func showSnoringPatterns() {
+    routes.showSnoringPatterns?()
   }
 
   private func readStages(of latest: NightSummary) async {

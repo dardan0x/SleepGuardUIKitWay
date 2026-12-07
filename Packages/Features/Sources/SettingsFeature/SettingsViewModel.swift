@@ -24,6 +24,9 @@ public final class SettingsViewModel {
   public private(set) var alert: Alert?
   /// The last queued write or cleanup; awaited by tests.
   public private(set) var working: Task<Void, Never>?
+  /// Measuring clips after Snoring Patterns changed. Outside the queue: it can
+  /// take long, and other changes mustn't wait for it.
+  public private(set) var measuring: Task<Void, Never>?
   let dependencies: SettingsDependencies
   let routes: SettingsRoutes
 
@@ -35,10 +38,14 @@ public final class SettingsViewModel {
   public var version: String { dependencies.version }
   public var showsDebugRows: Bool { dependencies.showsDebugRows }
   public var hasHealth: Bool { dependencies.health != nil }
+  public var hasSnoringPatterns: Bool { dependencies.measureSnores != nil }
   public var canRate: Bool { routes.rateApp != nil }
   public var canAddSampleNights: Bool { routes.addSampleNights != nil }
 
+  /// On every appearance: other screens change preferences too, and a change
+  /// here writes all of them.
   public func load() async {
+    await working?.value
     preferences = await dependencies.preferences.load()
     await refreshPermissions()
   }
@@ -74,6 +81,17 @@ public final class SettingsViewModel {
     enqueue { model in
       let granted = await health.requestAuthorization()
       model.change { $0.syncToHealth = granted }
+    }
+  }
+
+  /// On measures the stored clips, off forgets the measurements.
+  public func setSnoringPatterns(_ isOn: Bool) {
+    change { $0.snoringPatternsEnabled = isOn }
+    guard let measure = dependencies.measureSnores else { return }
+    let saved = working
+    measuring = Task {
+      await saved?.value
+      await measure()
     }
   }
 

@@ -16,10 +16,14 @@ extension SettingsViewController {
   }
 
   func recording(_ preferences: AppPreferences) -> SettingsRecording {
-    SettingsRecording(
+    let viewModel = viewModel
+    return SettingsRecording(
       sensitivity: binding(\.sensitivity, preferences),
       sleepTalking: binding(\.detectSleepTalking, preferences),
-      preserveRawAudio: viewModel.showsDebugRows ? binding(\.preserveRawAudio, preferences) : nil)
+      preserveRawAudio: viewModel.showsDebugRows ? binding(\.preserveRawAudio, preferences) : nil,
+      snoringPatterns: viewModel.hasSnoringPatterns
+        ? Binding(get: { preferences.snoringPatternsEnabled }, set: { viewModel.setSnoringPatterns($0) })
+        : nil)
   }
 
   func profile(_ preferences: AppPreferences) -> SettingsProfile {
