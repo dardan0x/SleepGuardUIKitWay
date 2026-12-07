@@ -21,6 +21,7 @@ title: Snoring Patterns in the SleepGuard brand
 | `Packages/Adapters` | Conformance and store methods |
 | `Packages/Features` | The sheet, the card, the Settings row; `StatisticsFeatureTests` |
 | `Packages/AppShell`, `Apps/*/Sources/Brand.swift` | `snoringPatterns`, wiring, launch order |
+| Manifests, `Project.swift` | Shared 0.38.1 |
 | `Apps/HostedTests` | Registrations, the sheet's picture, SleepGuard's Settings picture |
 
 ### Architecture Decisions
@@ -38,7 +39,7 @@ title: Snoring Patterns in the SleepGuard brand
 `F15-T2 — Snoring Patterns screen`
 
 ### Next Session
-- Shared 0.38.1 (shorter bars for a little snoring), then re-record the sheet's picture.
+- Phone checks and the wording review.
 
 ### Open Questions
 - Wording review before a release: this app has no remote switch.

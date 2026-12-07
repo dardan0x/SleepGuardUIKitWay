@@ -4,7 +4,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Status** | Done (shared 0.38.1 and phone checks open) |
+| **Status** | Done (phone checks open) |
 | **Priority** | P1 |
 | **Milestone** | M4 |
 | **Blocked By** | — |
@@ -42,7 +42,7 @@ Feature branch: `feature/f15-snoring-patterns`. Task branches are merged into it
 - [x] The sheet, its view model and route; tests for both and for the flow
 - [x] SleepGuard's pictures: the sheet (new) and Settings (one more row)
 - [x] Checked on a simulator: on from the sheet, another setting changed, relaunch, off from Settings; Dawn has no card
-- [ ] Shared 0.38.1 (shorter bars for a little snoring), then re-record the sheet's picture
+- [x] Shared 0.38.1 (shorter bars for a little snoring); the sheet's picture re-recorded
 - [ ] On a phone; wording review before a release
 
 **Notes:** Settings read the preferences once and wrote all of them back, which would have undone Turn On. `sessionDetail.SleepGuard` failed once with differences of at most 3 of 255 levels and passed on the next run, with its reference unchanged.

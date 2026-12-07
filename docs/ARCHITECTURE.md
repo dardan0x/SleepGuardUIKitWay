@@ -48,7 +48,7 @@ graph TD
   DesignKit --> SleepStrings
   DesignKit --> SleepCore
 
-  subgraph Shared["SleepGuardShared, pinned 0.38.0"]
+  subgraph Shared["SleepGuardShared, pinned 0.38.1"]
     SleepCore
     SleepStore
     SleepAudioKit
