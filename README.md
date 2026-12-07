@@ -12,7 +12,7 @@ Under the hood it's built the way a large UIKit team would build it: **UIKit scr
 ![Build](https://img.shields.io/badge/project-Tuist-purple)
 ![Privacy](https://img.shields.io/badge/privacy-on--device-brightgreen)
 
-Further reading: [Architecture](docs/ARCHITECTURE.md) (the full reference, checked against the code) · [Comparison with SleepGuard](docs/COMPARISON.md) (one feature in both shapes, with costs) · [Adding a brand](docs/ADDING_A_BRAND.md) (the real diff) · [ADRs](docs/adr/)
+Further reading: [Architecture](docs/ARCHITECTURE.md) (the full reference, checked against the code) · [Packages](docs/PACKAGES.md) (what depends on what, in graphs) · [Comparison with SleepGuard](docs/COMPARISON.md) (one feature in both shapes, with costs) · [Adding a brand](docs/ADDING_A_BRAND.md) (the real diff) · [ADRs](docs/adr/)
 
 <p align="center">
   <img src="docs/screenshots/screenshot-1.png" width="16%" alt="Start a sleep session" />
@@ -112,21 +112,38 @@ public struct EnrichNightWithStagesUseCase: Sendable {
 - **Adapters map at the boundary.** `SleepPersistenceAdapter` keeps the shared `SleepStore` records inside its actor and returns `Night` values; no `@Model` crosses a port. `SleepAudioAdapter` conforms the shared `SleepAudioKit` types to the audio ports (`CaptureEngine` yields `CaptureSample`s); `SleepHealthAdapter` maps HealthKit samples through the shared `HealthKitSleep`. The implementations are shared with SleepGuard ([ADR 0013](docs/adr/0013-uniform-apps.md)); the ports are this app's.
 - **The shell is the only place that knows both sides.** `AppShell` registers adapters against ports in the Factory container and hands use cases to screens as closures.
 
-**Costs, stated plainly:** more files per feature, an explicit mapping in each adapter, and a composition root to maintain. For a single-brand app with a small team, SleepGuard's service-based shape is cheaper (see the comparison below).
+**Costs, stated plainly:** more files per feature, an explicit mapping in each adapter, and a composition root to maintain. For a single-brand app with a small team, SleepGuard's service-based shape is cheaper (see the [comparison](docs/COMPARISON.md)).
 
 ---
 
-## Modules
+## Modular architecture
 
+The code is split into five local Swift packages, plus the shared repo. Each `Package.swift` declares what its modules may use. An arrow means "depends on":
+
+```mermaid
+graph TD
+  Apps["Brand apps<br/>SleepGuard, SleepGuardLite, Nocturne, Dawn"]
+  AppShell["AppShell<br/>composition root, navigation"]
+  Features["Features<br/>8 screen modules"]
+  Adapters["Adapters<br/>storage, audio, Health"]
+  Presentation["Presentation<br/>ScreenKit"]
+  Core["Core<br/>SleepDomain: ports, use cases"]
+  Shared["SleepGuardShared<br/>rules, design, strings, engines"]
+
+  Apps --> AppShell
+  AppShell --> Features
+  AppShell --> Adapters
+  Features --> Presentation
+  Features --> Core
+  Adapters --> Core
+  Presentation --> Shared
+  Core --> Shared
 ```
-Apps/<Brand>             Brand.swift: BrandComposition (theme, tabs, capabilities; makes the Health port)
-└─► AppShell             composition root: coordinators, flows, factories, Factory container
-    ├─► Features         8 modules of UIKit screens hosting the shared content: Dependencies in, Routes out
-    ├─► ScreenKit        ScreenController, ContentListController, ScreenChrome, Navigator
-    ├─► Adapters         SleepPersistenceAdapter · SleepAudioAdapter · SleepHealthAdapter (over the shared store, audio kit, files)
-    └─► SleepDomain      ports, use cases, RecordingSession actor
-            └─► SleepCore and the kits (SleepGuardShared, pinned release)
-```
+
+The graph shows the main path and leaves out shortcuts (`AppShell` also uses `Core` directly, for example) and Factory, which only `AppShell` uses. Features and adapters never depend on each other: they meet at the ports in `Core`, and `AppShell` connects them.
+
+> [!TIP]
+> **Want to know more about the packages? Read [Packages: what depends on what](docs/PACKAGES.md).** It has a graph for every package, each module's exact dependencies, and a short guide to reading a `Package.swift`.
 
 | Layer | Module | Size | Responsibility | Must not |
 |---|---|---|---|---|
@@ -233,32 +250,6 @@ The shared package contains no ports, dependency injection, navigation or lifecy
 | Local | `TUIST_SHARED_LOCAL=1 tuist generate` | `../SleepGuardShared`, so changes there build immediately |
 
 Both modes use the same package identity, so manifests don't change between them. Adopting a new release means running `sh scripts/bump-shared.sh <version>` and then the full suite.
-
----
-
-## Compared with SleepGuard (SwiftUI)
-
-Same product, same shared core, different composition:
-
-| Concern | SleepGuard | SleepGuardUIKitWay |
-|---|---|---|
-| **App structure** | SwiftUI `App`, tab views, local packages per feature | UIKit `UIApplication`, coordinators, local packages per layer |
-| **Navigation** | `RouterPath` per tab; route enums mapped to views in the app target | Coordinators and flows; screens emit `Routes` closures |
-| **Screen state** | `@State` + `ViewState` in the view; `@Observable` state owner for complex screens | The same inside each screen; presentation state lives in the flow |
-| **Domain** | Services in `Services` (behind protocols) and pure functions in `SleepCore` | Ports and use cases in `SleepDomain`, on `SleepCore` types |
-| **Shared behaviour** | Audio, schema, files, settings, HealthKit, logging from SleepGuardShared, behind its protocols | The same code, behind its ports |
-| **Storage** | The shared SwiftData records, read directly by views (`@Query`) | The same records behind a port; views never see them |
-| **Dependency injection** | Factory; `@Injected` in views | Factory in the shell only; screens get values |
-| **Configuration** | Firebase Remote Config for flags | Static `BrandConfiguration` per brand |
-| **Project** | Xcode project + local packages | Tuist; one app target per brand, generated |
-| **Tests** | Models and services with fakes, in-memory SwiftData | Domain on macOS, flows over a navigator spy, hosted tests per brand |
-| **Cost of one screen** (night detail, see [COMPARISON.md](docs/COMPARISON.md)) | about 500 lines in 4 files | about 900 lines in 14 files |
-
-**Where SleepGuard is simpler:** less ceremony per screen, and `@Query` gives live updates for free. That is the right default for a small team on a new iOS 17 app.
-
-**Where this shape pays off:** navigation that's unit-tested, flows that outlive any single view, a domain testable without a simulator, and brands that differ only in configuration. It is also the shape of most large existing UIKit codebases adopting SwiftUI incrementally.
-
-The full analysis, including what each shape costs over time, is in [docs/COMPARISON.md](docs/COMPARISON.md).
 
 ---
 
