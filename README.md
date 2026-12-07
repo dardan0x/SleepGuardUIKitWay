@@ -12,7 +12,7 @@ Under the hood it's built the way a large UIKit team would build it: **UIKit scr
 ![Build](https://img.shields.io/badge/project-Tuist-purple)
 ![Privacy](https://img.shields.io/badge/privacy-on--device-brightgreen)
 
-Further reading: [Architecture](docs/ARCHITECTURE.md) (the full reference, checked against the code) · [Comparison with SleepGuard](docs/COMPARISON.md) (one feature in both shapes, with costs) · [Adding a brand](docs/ADDING_A_BRAND.md) (the real diff) · [ADRs](docs/adr/)
+Further reading: [Architecture](docs/ARCHITECTURE.md) (the full reference, checked against the code) · [Packages](docs/PACKAGES.md) (what depends on what, in graphs) · [Comparison with SleepGuard](docs/COMPARISON.md) (one feature in both shapes, with costs) · [Adding a brand](docs/ADDING_A_BRAND.md) (the real diff) · [ADRs](docs/adr/)
 
 <p align="center">
   <img src="docs/screenshots/screenshot-1.png" width="16%" alt="Start a sleep session" />
@@ -116,17 +116,34 @@ public struct EnrichNightWithStagesUseCase: Sendable {
 
 ---
 
-## Modules
+## Modular architecture
 
+The code is split into five local Swift packages, plus the shared repo. Each `Package.swift` declares what its modules may use. An arrow means "depends on":
+
+```mermaid
+graph TD
+  Apps["Brand apps<br/>SleepGuard, SleepGuardLite, Nocturne, Dawn"]
+  AppShell["AppShell<br/>composition root, navigation"]
+  Features["Features<br/>8 screen modules"]
+  Adapters["Adapters<br/>storage, audio, Health"]
+  Presentation["Presentation<br/>ScreenKit"]
+  Core["Core<br/>SleepDomain: ports, use cases"]
+  Shared["SleepGuardShared<br/>rules, design, strings, engines"]
+
+  Apps --> AppShell
+  AppShell --> Features
+  AppShell --> Adapters
+  Features --> Presentation
+  Features --> Core
+  Adapters --> Core
+  Presentation --> Shared
+  Core --> Shared
 ```
-Apps/<Brand>             Brand.swift: BrandComposition (theme, tabs, capabilities; makes the Health port)
-└─► AppShell             composition root: coordinators, flows, factories, Factory container
-    ├─► Features         8 modules of UIKit screens hosting the shared content: Dependencies in, Routes out
-    ├─► ScreenKit        ScreenController, ContentListController, ScreenChrome, Navigator
-    ├─► Adapters         SleepPersistenceAdapter · SleepAudioAdapter · SleepHealthAdapter (over the shared store, audio kit, files)
-    └─► SleepDomain      ports, use cases, RecordingSession actor
-            └─► SleepCore and the kits (SleepGuardShared, pinned release)
-```
+
+The graph shows the main path and leaves out shortcuts (`AppShell` also uses `Core` directly, for example) and Factory, which only `AppShell` uses. Features and adapters never depend on each other: they meet at the ports in `Core`, and `AppShell` connects them.
+
+> [!TIP]
+> **Want to know more about the packages? Read [Packages: what depends on what](docs/PACKAGES.md).** It has a graph for every package, each module's exact dependencies, and a short guide to reading a `Package.swift`.
 
 | Layer | Module | Size | Responsibility | Must not |
 |---|---|---|---|---|
