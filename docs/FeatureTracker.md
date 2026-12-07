@@ -43,11 +43,11 @@ Last updated: 2026-12-07
 | F12 | View models and factories | P2 | Done | 1/1 | ██████████ 100% | [tracker](trackers/f12-view-models.md) |
 | F13 | Architecture review fixes | P0/P1 | Done | 25/25 | ██████████ 100% | [tracker](trackers/f13-architecture-review.md) |
 | F14 | Snapshot tests | P2 | Done (CI on iOS 26.2 unverified) | 1/1 | ██████████ 100% | [tracker](trackers/f14-snapshot-tests.md) |
-| F15 | Snoring Patterns | P1 | Done (shared 0.38.1 and phone checks open) | 2/2 | ██████████ 100% | [tracker](trackers/f15-snoring-patterns.md) |
+| F15 | Snoring Patterns | P1 | Done (phone checks open) | 2/2 | ██████████ 100% | [tracker](trackers/f15-snoring-patterns.md) |
 
 ## Currently Active
 
-- **F15** — shared 0.38.1 once tagged; then re-record the sheet's picture.
+- **F15** — phone checks and the wording review before a release.
 - **F13 device check** — one real night: 20 Hz cadence, a call as a gap, resume after a call, thermal logs.
 - **F9-T4** — README written; the brands' screenshots wait for the UI polish.
 - **F8 device checks** — Apple Health permission and writing, real sleep stages from an Apple Watch night, the start delay's notification and warm-up with the screen locked, raw audio on a real night, a Snore Interrupter melody with the microphone resuming after it, the onboarding's permission prompts on a fresh install, a morning briefing and a PDF report.

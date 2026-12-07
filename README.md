@@ -246,7 +246,7 @@ The shared package contains no ports, dependency injection, navigation or lifecy
 
 | Mode | Command | Resolves to |
 |---|---|---|
-| Release (default, CI) | `tuist generate` | The exact pinned version (`0.38.0`) |
+| Release (default, CI) | `tuist generate` | The exact pinned version (`0.38.1`) |
 | Local | `TUIST_SHARED_LOCAL=1 tuist generate` | `../SleepGuardShared`, so changes there build immediately |
 
 Both modes use the same package identity, so manifests don't change between them. Adopting a new release means running `sh scripts/bump-shared.sh <version>` and then the full suite.
