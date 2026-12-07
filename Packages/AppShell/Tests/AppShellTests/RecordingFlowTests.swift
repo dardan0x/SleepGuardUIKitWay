@@ -126,6 +126,41 @@ struct RecordingFlowTests {
     #expect(h.closed() == 1)
   }
 
+  /// The limits may delete the clips, so they are measured first (Snoring Patterns).
+  @Test func savingMeasuresTheClipsBeforeTheStorageLimits() async throws {
+    let night = night(minutes: 60, clips: ["a.m4a"])
+    let repository = FakeSessionRepository()
+    let files = FakeSessionFileStore(files: ["a.m4a": 10])
+    var settings = AppPreferences()
+    settings.snoringPatternsEnabled = true
+    settings.limitDays = true
+    settings.maxDays = 7
+    let preferences = FakePreferencesStore(settings)
+    let measured = ClipMeasurement(quality: .good, measuredDuration: 10)
+    let clips = FakeClipSnoreSource(measured, onMeasure: { #expect(await files.files["a.m4a"] != nil) })
+    let container = Container.test(repository: repository)
+    container.sessionFileStore.register { files }
+    container.preferencesStore.register { preferences }
+    container.measureSnores.register { [start] in
+      MeasureSnoresUseCase(
+        sessions: repository, clips: clips, preferences: preferences, clipsDirectory: URL(fileURLWithPath: "/clips"),
+        includesRhythm: true, now: { start })
+    }
+    container.enforceStorageLimits.register { [start] in
+      EnforceStorageLimitsUseCase(
+        sessions: repository, files: files, checkpoints: FakeRecordingCheckpointStore(), preferences: preferences,
+        now: { start.addingTimeInterval(30 * 86400) })
+    }
+    let spy = NavigatorSpy()
+    let flow = AppComposition(container: container).recordingFlow(navigator: spy, compactHeight: false) {}
+    flow.start(recovering: night)
+    try root(spy, as: SessionSummaryViewController.self).viewModel.routes.save(night)
+    await flow.finishing?.value
+    await flow.cleanup?.value
+    #expect(await repository.measurements == [night.events[0].id: measured])
+    #expect(await files.files.isEmpty)
+  }
+
   @Test func aFailedSaveSaysSoAndStaysOnTheSummary() async throws {
     struct Broken: Error {}
     let h = makeFlow()

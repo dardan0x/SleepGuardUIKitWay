@@ -47,6 +47,20 @@ public protocol SessionRepositoryPort: Sendable {
   /// `SessionError.notFound`.
   func removeClips(of id: Night.ID) async throws
 
+  /// Snoring clips from `since` on that have no current measurement, newest first.
+  func clipsToMeasure(since: Date) async throws -> [ClipToMeasure]
+
+  /// Stores measurements by event. An unreadable clip isn't stored (the next
+  /// run tries it again); an event that no longer exists is skipped.
+  func storeMeasurements(_ measurements: [NightEvent.ID: ClipMeasurement]) async throws
+
+  /// The nights that started from `since` on with their measurements, oldest
+  /// first. A measurement outlives its clip.
+  func measuredNights(since: Date) async throws -> [MeasuredNight]
+
+  /// Forgets every measurement.
+  func removeMeasurements() async throws
+
   /// Removes every night and its events.
   func deleteAll() async throws
 }

@@ -15,6 +15,7 @@ public actor FakeSessionRepository: SessionRepositoryPort {
   public private(set) var deletedIDs: [Night.ID] = []
   /// Nights given stages through `updateStages`, in order.
   public private(set) var stageUpdates: [Night.ID] = []
+  public private(set) var measurements: [NightEvent.ID: ClipMeasurement] = [:]
   private var failure: (any Error)?
   private var stageUpdateFailure: (any Error)?
   private var deleteFailure: (any Error)?
@@ -135,6 +136,39 @@ public actor FakeSessionRepository: SessionRepositoryPort {
       session.events[index].clipFileName = nil
     }
     sessions[id] = session
+  }
+
+  public func clipsToMeasure(since: Date) async throws -> [ClipToMeasure] {
+    try throwIfFailing()
+    return sessions.values.flatMap(\.events)
+      .filter { $0.start >= since && $0.category == .snoring && measurements[$0.id] == nil }
+      .sorted { $0.start > $1.start }
+      .compactMap { event in
+        event.clipFileName.map { ClipToMeasure(eventID: event.id, fileName: $0, eventDuration: event.duration) }
+      }
+  }
+
+  public func storeMeasurements(_ new: [NightEvent.ID: ClipMeasurement]) async throws {
+    try throwIfFailing()
+    let events = Set(sessions.values.flatMap(\.events).map(\.id))
+    for (id, measurement) in new where events.contains(id) && measurement.quality != .unreadable {
+      measurements[id] = measurement
+    }
+  }
+
+  public func measuredNights(since: Date) async throws -> [MeasuredNight] {
+    try throwIfFailing()
+    return sessions.values.filter { $0.start >= since }.sorted { $0.start < $1.start }.map { session in
+      var night = session
+      night.events.sort { $0.start < $1.start }
+      let ids = Set(night.events.map(\.id))
+      return MeasuredNight(night: night, measurements: measurements.filter { ids.contains($0.key) })
+    }
+  }
+
+  public func removeMeasurements() async throws {
+    try throwIfFailing()
+    measurements = [:]
   }
 
   public func deleteAll() async throws {

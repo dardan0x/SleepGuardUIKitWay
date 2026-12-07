@@ -34,6 +34,7 @@ public final class AppCoordinator {
   private(set) var storeUnavailable = false
   /// Resolved at launch, used once the tabs are up.
   private let recoverInterruptedSession: RecoverInterruptedSessionUseCase
+  private let measureSnores: MeasureSnoresUseCase
   private let enforceStorageLimits: EnforceStorageLimitsUseCase
   private let refreshStaleSummaries: RefreshStaleSummariesUseCase
   private let loadMorningBriefing: LoadMorningBriefingUseCase
@@ -43,6 +44,7 @@ public final class AppCoordinator {
   init(composition: AppComposition) {
     self.composition = composition
     recoverInterruptedSession = composition.recoverInterruptedSession
+    measureSnores = composition.measureSnores
     enforceStorageLimits = composition.enforceStorageLimits
     refreshStaleSummaries = composition.refreshStaleSummaries
     loadMorningBriefing = composition.loadMorningBriefing
@@ -203,7 +205,7 @@ public final class AppCoordinator {
   private func offerInterruptedNight() {
     let recover = recoverInterruptedSession
     let refreshScores = refreshStaleSummaries
-    let enforceLimits = enforceStorageLimits
+    let (measure, enforceLimits) = (measureSnores, enforceStorageLimits)
     recovery = Task { [weak self] in
       if let night = await recover() {
         Log.app.notice("Offering a night interrupted before it was saved")
@@ -214,6 +216,11 @@ public final class AppCoordinator {
         if refreshed > 0 { Log.storage.notice("Recomputed \(refreshed, privacy: .public) stale scores") }
       } catch {
         Log.storage.error("Score refresh failed at launch: \(error.localizedDescription, privacy: .public)")
+      }
+      do {
+        try await measure()
+      } catch {
+        Log.storage.error("Measuring clips failed at launch: \(error.localizedDescription, privacy: .public)")
       }
       do {
         try await enforceLimits()

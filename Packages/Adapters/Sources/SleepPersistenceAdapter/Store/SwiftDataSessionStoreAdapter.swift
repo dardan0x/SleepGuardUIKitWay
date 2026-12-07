@@ -119,6 +119,26 @@ actor SwiftDataSessionStoreAdapter: SessionRepositoryPort {
     publish()
   }
 
+  // Measurements aren't in the summaries, so these don't publish.
+
+  func clipsToMeasure(since: Date) async throws -> [ClipToMeasure] {
+    try SleepStore.clipsToMeasure(since: since, in: modelContext)
+  }
+
+  func storeMeasurements(_ measurements: [NightEvent.ID: ClipMeasurement]) async throws {
+    try SleepStore.store(measurements, in: modelContext)
+    try modelContext.save()
+  }
+
+  func measuredNights(since: Date) async throws -> [MeasuredNight] {
+    try SleepStore.measuredNights(since: since, in: modelContext)
+  }
+
+  func removeMeasurements() async throws {
+    try SleepStore.removeMeasurements(in: modelContext)
+    try modelContext.save()
+  }
+
   func deleteAll() async throws {
     for record in try modelContext.fetch(FetchDescriptor<NightRecord>()) {
       modelContext.delete(record) // events cascade
