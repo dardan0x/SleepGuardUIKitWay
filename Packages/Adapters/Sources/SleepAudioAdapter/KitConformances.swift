@@ -14,6 +14,8 @@ extension MelodyRecording: MelodyRecorderPort {}
 
 extension MelodyFiles: MelodyStorePort {}
 
+extension ClipSnores: ClipSnoreSourcePort {}
+
 extension ClipWaveform: ClipWaveformSourcePort {
   /// The player's 300 bars.
   public func waveform(of url: URL, duration: TimeInterval?) async -> [Float] {

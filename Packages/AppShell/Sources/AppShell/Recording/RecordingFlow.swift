@@ -15,6 +15,7 @@ final class RecordingFlow {
   private let factory: RecordingFactory
   private let commit: CommitSessionUseCase
   private let discardRecording: DiscardRecordingUseCase
+  private let measureSnores: MeasureSnoresUseCase
   private let enforceStorageLimits: EnforceStorageLimitsUseCase
   private let device: DeviceServices
   private let onClose: @MainActor () -> Void
@@ -26,7 +27,7 @@ final class RecordingFlow {
   private(set) var model: LiveRecordingModel?
   /// Saving, discarding or a low-battery stop, awaited by tests.
   private(set) var finishing: Task<Void, Never>?
-  /// The storage limits after a save, awaited by tests.
+  /// Measuring the clips and the storage limits after a save, awaited by tests.
   private(set) var cleanup: Task<Void, Never>?
 
   init(
@@ -34,6 +35,7 @@ final class RecordingFlow {
     factory: RecordingFactory,
     commit: CommitSessionUseCase,
     discardRecording: DiscardRecordingUseCase,
+    measureSnores: MeasureSnoresUseCase,
     enforceStorageLimits: EnforceStorageLimitsUseCase,
     device: DeviceServices,
     preferences: any PreferencesStorePort,
@@ -43,6 +45,7 @@ final class RecordingFlow {
     self.factory = factory
     self.commit = commit
     self.discardRecording = discardRecording
+    self.measureSnores = measureSnores
     self.enforceStorageLimits = enforceStorageLimits
     self.device = device
     self.onClose = onClose
@@ -117,7 +120,7 @@ final class RecordingFlow {
     finishing = Task { [commit, factory] in
       do {
         try await commit(night)
-        enforceLimits()
+        measureAndEnforceLimits()
         onClose()
       } catch {
         Log.storage.error("Saving the night failed: \(error.localizedDescription, privacy: .public)")
@@ -127,10 +130,12 @@ final class RecordingFlow {
     }
   }
 
-  /// The storage limits, now that a night was added (SleepGuard runs them
-  /// after each save). A failure is logged; the night is saved.
-  private func enforceLimits() {
-    cleanup = Task { [enforceStorageLimits] in
+  /// Measures the night's clips (Snoring Patterns), then the storage limits,
+  /// which may delete them (SleepGuard does both after each save). A failure
+  /// is logged; the night is saved.
+  private func measureAndEnforceLimits() {
+    cleanup = Task { [measureSnores, enforceStorageLimits] in
+      await measureSnores.runLoggingFailure()
       do {
         try await enforceStorageLimits()
       } catch {

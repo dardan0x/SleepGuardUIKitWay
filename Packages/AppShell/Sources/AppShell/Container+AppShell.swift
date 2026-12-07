@@ -198,6 +198,22 @@ extension Container {
     }
   }
 
+  var clipSnoreSource: Factory<any ClipSnoreSourcePort> {
+    self { SleepAudioAdapter.makeClipSnoreSource() }.cached
+  }
+
+  var measureSnores: Factory<MeasureSnoresUseCase> {
+    self {
+      MeasureSnoresUseCase(
+        sessions: self.sessionRepository(), clips: self.clipSnoreSource(), preferences: self.preferencesStore(),
+        clipsDirectory: self.storageLocation().clipsDirectory)
+    }
+  }
+
+  var loadSnoringPatterns: Factory<LoadSnoringPatternsUseCase> {
+    self { LoadSnoringPatternsUseCase(sessions: self.sessionRepository()) }
+  }
+
   var deleteAllData: Factory<DeleteAllDataUseCase> {
     self { DeleteAllDataUseCase(sessions: self.sessionRepository(), files: self.sessionFileStore(), checkpoints: self.checkpointStore()) }
   }

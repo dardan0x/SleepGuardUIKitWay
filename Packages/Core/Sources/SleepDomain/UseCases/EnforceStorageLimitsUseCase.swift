@@ -10,11 +10,10 @@ import SleepCore
 /// limit. A night keeps its record and events; only its clips and raw
 /// recording go, the reference first, then the files.
 ///
-/// Leftovers are files in the clips folder that neither a saved night nor the
-/// checkpointed night refers to: a clip a crash left half written, a raw clip
-/// whose compression finished but wasn't saved. Run it when no night is being
-/// recorded (at launch, after a save, after lowering a limit): the night in
-/// progress has files no record names yet.
+/// Leftovers are files in the clips folder that no saved night refers to: a
+/// clip a crash left half written, a raw clip whose compression finished but
+/// wasn't saved. They stay while there is a checkpoint: the night in progress
+/// has files nothing names yet (the clip being written).
 public struct EnforceStorageLimitsUseCase: Sendable {
   public struct Report: Equatable, Sendable {
     public var filesRemoved = 0
@@ -53,6 +52,8 @@ public struct EnforceStorageLimitsUseCase: Sendable {
   @discardableResult
   public func callAsFunction() async throws -> Report {
     let settings = await preferences.load()
+    // Read before the files: a night saved meanwhile still counts as in progress.
+    let inProgress = await checkpoints.load()
     let nights = try await sessions.nightFiles()
     let allFiles = await files.allFileNames()
     var sizes: [String: Int64] = [:]
@@ -60,9 +61,9 @@ public struct EnforceStorageLimitsUseCase: Sendable {
       sizes[name] = await files.size(ofFileNamed: name)
     }
     // SleepCore's StorageSweep decides, as in SleepGuard: which nights lose
-    // their audio, and which files no night (or the night in progress) names.
-    let sweep = await StorageSweep.make(
-      nights: nights, sizes: sizes, allFiles: allFiles, inProgress: checkpoints.load(), now: now(),
+    // their audio, and which files no night names.
+    let sweep = StorageSweep.make(
+      nights: nights, sizes: sizes, allFiles: allFiles, inProgress: inProgress, now: now(),
       maxDays: settings.maxDaysLimit, maxMB: settings.maxMegabytesLimit)
 
     var report = Report()
@@ -77,6 +78,7 @@ public struct EnforceStorageLimitsUseCase: Sendable {
       }
     }
 
+    guard inProgress == nil else { return report }
     for name in sweep.leftovers {
       report.bytesRemoved += sizes[name] ?? 0
     }

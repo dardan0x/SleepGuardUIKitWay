@@ -40,6 +40,7 @@ Vertical slices: the architecture and all three brands first, then one complete 
 | F12 | View models and factories | Done | 1/1 | A view model for every screen (checked), tested without UIKit; the flows' factories build them (ADR 0008) |
 | F13 | Architecture review fixes | Done | 15/15 | The review's verdicts: versioned scores, read-only detail, safe store failures, SleepGuard's 20 Hz detection input with calls as gaps, writes off the sample path, `AppComposition` (no `Container.shared`), navigator races, atomic day delete, deep links, port contracts, compile-time screen bans, cheaper CI (ADRs 0009–0012). On shared 0.31.0 |
 | F14 | Snapshot tests | Done | 1/1 | Five screens per brand compared with reference pictures, from their factories over fakes (ADR 0015) |
+| F15 | Snoring Patterns | Done | 2/2 | SleepGuard's opt-in report on recorded snoring, in the SleepGuard brand (ADR 0016) |
 | F9 | Showcase polish | In Progress | 3/4 | Architecture doc with module graph, "adding a brand" walkthrough (Dawn, a fourth brand), comparison with SleepGuard, README. The brands' screenshots wait for the UI polish |
 
 ## Dependencies between features

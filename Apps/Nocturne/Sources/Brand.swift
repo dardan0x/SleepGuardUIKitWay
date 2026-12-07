@@ -12,6 +12,7 @@ nonisolated struct NocturneBrand: BrandComposition {
     tabs: [.history, .statistics, .settings, .learn],
     appStoreID: nil,
     snoreInterrupter: true,
+    snoringPatterns: false,
     // No Learn page yet: the tab shows "No content available".
     learnURL: nil)
 

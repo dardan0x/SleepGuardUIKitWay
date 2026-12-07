@@ -229,6 +229,7 @@ extension Container {
     container.sleepStageSource.register { FakeSleepStageSource() }
     container.makeClipPlayer.register { { FakeClipPlayer() } }
     container.clipWaveformSource.register { FakeClipWaveformSource() }
+    container.clipSnoreSource.register { FakeClipSnoreSource(nil) }
     container.checkpointStore.register { FakeRecordingCheckpointStore() }
     let preferences = FakePreferencesStore()
     container.preferencesStore.register { preferences }

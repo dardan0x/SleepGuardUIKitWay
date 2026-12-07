@@ -17,6 +17,11 @@ public enum SleepAudioAdapter {
     ClipWaveform()
   }
 
+  /// The snores in a clip, read from its file.
+  public static func makeClipSnoreSource() -> any ClipSnoreSourcePort {
+    ClipSnores()
+  }
+
   /// The Snore Interrupter's player at night: full volume, `nudge` (a
   /// haptic) now and every 2 s while it plays.
   @MainActor

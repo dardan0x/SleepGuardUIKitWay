@@ -22,6 +22,8 @@ public final class AppCoordinator {
   private var seeding: Task<Void, Never>?
   /// Looks for a night the app didn't get to finish; internal for tests.
   private(set) var recovery: Task<Void, Never>?
+  /// Measuring new clips, then the storage limits, after `recovery`; awaited by tests.
+  private(set) var maintenance: Task<Void, Never>?
   /// The morning briefing, after the tabs (and any recovered night); awaited by tests.
   private(set) var briefing: Task<Void, Never>?
   /// A link that came while the app was busy (launching, the onboarding, a
@@ -34,6 +36,7 @@ public final class AppCoordinator {
   private(set) var storeUnavailable = false
   /// Resolved at launch, used once the tabs are up.
   private let recoverInterruptedSession: RecoverInterruptedSessionUseCase
+  private let measureSnores: MeasureSnoresUseCase
   private let enforceStorageLimits: EnforceStorageLimitsUseCase
   private let refreshStaleSummaries: RefreshStaleSummariesUseCase
   private let loadMorningBriefing: LoadMorningBriefingUseCase
@@ -43,6 +46,7 @@ public final class AppCoordinator {
   init(composition: AppComposition) {
     self.composition = composition
     recoverInterruptedSession = composition.recoverInterruptedSession
+    measureSnores = composition.measureSnores
     enforceStorageLimits = composition.enforceStorageLimits
     refreshStaleSummaries = composition.refreshStaleSummaries
     loadMorningBriefing = composition.loadMorningBriefing
@@ -53,6 +57,7 @@ public final class AppCoordinator {
   deinit {
     seeding?.cancel()
     recovery?.cancel()
+    maintenance?.cancel()
     briefing?.cancel()
   }
 
@@ -197,13 +202,14 @@ public final class AppCoordinator {
   /// A night interrupted by a crash, a kill or a dead battery comes back as
   /// its summary, for Save or Discard (SleepGuard does the same at launch).
   /// Then stored scores made by an older formula are recomputed (before the
-  /// briefing, which waits for this task, reads them), and the storage limits
+  /// briefing, which waits for this task, reads them). Last, in a task the
+  /// briefing doesn't wait for, new clips are measured and the storage limits
   /// run, as SleepGuard does at launch. An offered night keeps its checkpoint
   /// until saved or discarded, so its files stay.
   private func offerInterruptedNight() {
     let recover = recoverInterruptedSession
     let refreshScores = refreshStaleSummaries
-    let enforceLimits = enforceStorageLimits
+    let (measure, enforceLimits) = (measureSnores, enforceStorageLimits)
     recovery = Task { [weak self] in
       if let night = await recover() {
         Log.app.notice("Offering a night interrupted before it was saved")
@@ -215,6 +221,10 @@ public final class AppCoordinator {
       } catch {
         Log.storage.error("Score refresh failed at launch: \(error.localizedDescription, privacy: .public)")
       }
+    }
+    maintenance = Task { [recovery] in
+      await recovery?.value
+      await measure.runLoggingFailure()
       do {
         try await enforceLimits()
       } catch {

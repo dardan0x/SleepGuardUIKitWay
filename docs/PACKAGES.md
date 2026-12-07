@@ -1,6 +1,6 @@
 # Packages: what depends on what
 
-Read from each `Package.swift` (and `Tuist/ProjectDescriptionHelpers/Target+Brand.swift` for the apps) on 2026-12-07, with SleepGuardShared at 0.37.0. The graphs are Mermaid: GitHub draws them, and you can zoom and pan there. In VS Code, use a Mermaid preview extension. Xcode shows only the text.
+Read from each `Package.swift` (and `Tuist/ProjectDescriptionHelpers/Target+Brand.swift` for the apps) on 2026-12-07, with SleepGuardShared at 0.38.1. The graphs are Mermaid: GitHub draws them, and you can zoom and pan there. In VS Code, use a Mermaid preview extension. Xcode shows only the text.
 
 **An arrow means "depends on".** `A --> B`: A can import B, and B knows nothing about A.
 
@@ -59,7 +59,7 @@ dependencies:  // which other packages this one needs, and where they are
 targets:       // the modules, and what each one may import
 ```
 
-`.package(path: "../Core")` is a folder in this repo. `.package(url: …, exact: "0.37.0")` is downloaded from git at exactly that version. Listing a package isn't enough: each target also names the modules it uses, such as `.product(name: "SleepDomain", package: "Core")`.
+`.package(path: "../Core")` is a folder in this repo. `.package(url: …, exact: "0.38.1")` is downloaded from git at exactly that version. Listing a package isn't enough: each target also names the modules it uses, such as `.product(name: "SleepDomain", package: "Core")`.
 
 Every target uses Swift 6 mode. Targets in Presentation, Features and AppShell also run on the main actor by default. All packages need iOS 17; Core also supports macOS 14, so its tests run without a simulator.
 

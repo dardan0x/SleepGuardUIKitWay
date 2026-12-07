@@ -1,13 +1,13 @@
 {
-  "originHash" : "c17a5c27c1f98c2685dc4ed0dfdcf4b03dca3862bce18d74733bb15b1f14c5a1",
+  "originHash" : "fc815f611f224fd8570763c095f72de622284268fff4a91ca1f8b1dc072abaae",
   "pins" : [
     {
       "identity" : "sleepguardshared",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/dardan0x/SleepGuardShared.git",
       "state" : {
-        "revision" : "fe8dcfb3ad268be655a4d54c66d3ad1150d8cc57",
-        "version" : "0.37.0"
+        "revision" : "1f1f180daaf9ddf6ad3ed38053eb5eb7f06ac8b8",
+        "version" : "0.38.1"
       }
     }
   ],

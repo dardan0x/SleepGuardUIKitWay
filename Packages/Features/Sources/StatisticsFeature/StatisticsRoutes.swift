@@ -23,6 +23,8 @@ public struct StatisticsRoutes {
   public var showLastSevenNights: @MainActor () -> Void
   /// The info button on the latest night's sleep stages: the stages sheet.
   public var showStagesInfo: @MainActor (SleepStageBreakdown) -> Void
+  /// The Snoring Patterns card; `nil` in a brand without it: no card.
+  public var showSnoringPatterns: (@MainActor () -> Void)?
   /// The profile prompt's Set Up: the profile editor.
   public var openProfile: @MainActor () -> Void
   /// The profile prompt was dismissed (its chance halves next time).
@@ -34,6 +36,7 @@ public struct StatisticsRoutes {
     showCalendar: @escaping @MainActor () -> Void,
     showLastSevenNights: @escaping @MainActor () -> Void,
     showStagesInfo: @escaping @MainActor (SleepStageBreakdown) -> Void,
+    showSnoringPatterns: (@MainActor () -> Void)?,
     openProfile: @escaping @MainActor () -> Void,
     dismissProfilePrompt: @escaping @MainActor () -> Void)
   {
@@ -42,6 +45,7 @@ public struct StatisticsRoutes {
     self.showCalendar = showCalendar
     self.showLastSevenNights = showLastSevenNights
     self.showStagesInfo = showStagesInfo
+    self.showSnoringPatterns = showSnoringPatterns
     self.openProfile = openProfile
     self.dismissProfilePrompt = dismissProfilePrompt
   }

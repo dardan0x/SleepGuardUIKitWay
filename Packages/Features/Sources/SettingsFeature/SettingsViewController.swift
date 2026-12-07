@@ -27,6 +27,10 @@ public final class SettingsViewController: ScreenController {
     super.viewDidLoad()
     setHeader(SettingsTitleRow().padding(.horizontal, 20).padding(.top, 10))
     renderTracking { [weak self] in self?.redraw() }
+  }
+
+  override public func viewIsAppearing(_ animated: Bool) {
+    super.viewIsAppearing(animated)
     loading = Task { [viewModel] in await viewModel.load() }
   }
 

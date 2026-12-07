@@ -46,6 +46,7 @@ nonisolated struct DawnBrand: BrandComposition {
     tabs: [.statistics, .history, .settings],
     appStoreID: nil,
     snoreInterrupter: false,
+    snoringPatterns: false,
     learnURL: nil)
 
   func makeHealthAccess() -> (any HealthAccessPort)? {

@@ -11,6 +11,7 @@ nonisolated struct SleepGuardBrand: BrandComposition {
     tabs: [.statistics, .history, .settings, .learn],
     appStoreID: nil,
     snoreInterrupter: true,
+    snoringPatterns: true,
     // No Learn page yet: the tab shows "No content available".
     learnURL: nil)
 

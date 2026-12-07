@@ -71,11 +71,28 @@ public enum PortContracts {
       check(staged.sleepStages == stages, "updateStages sets the stages")
       check(staged.events == older.events.sorted { $0.start < $1.start }, "updateStages keeps the events")
 
+      // Clip measurements.
+      let measured = ClipMeasurement(
+        quality: .good, measuredDuration: 60, snores: [SnoreSound(start: 1, duration: 1, levelAboveFloor: 12)], intervals: [4])
+      try await check(store.clipsToMeasure(since: start).map(\.eventID) == [late.id, early.id], "clips to measure are newest first")
+      try await check(store.clipsToMeasure(since: late.start).map(\.eventID) == [late.id], "clips before `since` aren't measured")
+      try await store.storeMeasurements([late.id: measured, early.id: .unreadable, unknown: measured])
+      try await check(store.clipsToMeasure(since: start).map(\.eventID) == [early.id], "an unreadable clip is tried again")
+      try await check(store.measuredNights(since: start).map(\.night.id) == [older.id, newer.id], "measured nights are oldest first")
+      try await check(
+        store.measuredNights(since: start).first?.measurements == [late.id: measured],
+        "a measurement comes back equal, on its event")
+      try await check(store.measuredNights(since: newer.start).map(\.night.id) == [newer.id], "nights before `since` are left out")
+
       // Clips, then deletion.
       try await store.removeClips(of: older.id)
       let clipless = try await store.session(id: older.id)
       check(clipless.events.allSatisfy { $0.clipFileName == nil }, "removeClips forgets every clip")
       check(clipless.events.map(\.duration) == [30, 60], "removeClips keeps the rest of each event")
+      try await check(
+        store.measuredNights(since: start).first?.measurements == [late.id: measured], "a measurement outlives its clip")
+      try await store.removeMeasurements()
+      try await check(store.measuredNights(since: start).allSatisfy(\.measurements.isEmpty), "removeMeasurements forgets them all")
       try await store.delete(id: newer.id)
       await check(first(store.observeSummaries())?.map(\.id) == [older.id], "a deleted night leaves the list")
       await check(throwsNotFound(newer.id) { _ = try await store.session(id: newer.id) }, "a deleted night is not found")

@@ -63,19 +63,27 @@ struct EnforceStorageLimitsTests {
     #expect(await files.files.keys.sorted() == ["1.m4a", "2.m4a"])
   }
 
-  @Test func filesNoNightRefersToGoButTheCheckpointsStay() async throws {
+  @Test func filesNoNightRefersToGo() async throws {
     let saved = Self.night(daysAgo: 1, clip: "saved.m4a")
-    let inProgress = Self.night(daysAgo: 0, clip: "open.caf")
-    let files = FakeSessionFileStore(files: [
-      "saved.m4a": 10, "open.caf": 10, "crashed.caf": 30,
-      RawRecording.audioFileName(for: inProgress.id): 10,
-    ])
+    let files = FakeSessionFileStore(files: ["saved.m4a": 10, "crashed.caf": 30])
 
-    let (report, _) = try await Self.enforce(
-      [saved], files: files, preferences: Self.limits(), checkpoint: inProgress)
+    let (report, _) = try await Self.enforce([saved], files: files, preferences: Self.limits())
 
     #expect(report.leftoverFiles == 1 && report.bytesRemoved == 30)
     #expect(await files.removed == ["crashed.caf"])
+  }
+
+  /// The clip being written is in no checkpoint yet. The limits still apply to saved nights.
+  @Test func aNightInProgressKeepsEveryFileNothingNames() async throws {
+    let old = Self.night(daysAgo: 10, clip: "old.m4a")
+    let inProgress = Self.night(daysAgo: 0, clip: "done.m4a")
+    let files = FakeSessionFileStore(files: ["old.m4a": 10, "done.m4a": 10, "being-written.caf": 30])
+
+    let (report, _) = try await Self.enforce(
+      [old], files: files, preferences: Self.limits(days: 7), checkpoint: inProgress)
+
+    #expect(report.leftoverFiles == 0 && report.dayLimitNights == 1)
+    #expect(await files.removed == ["old.m4a"])
   }
 
   @Test func noLimitsAndNoLeftoversChangeNothing() async throws {
