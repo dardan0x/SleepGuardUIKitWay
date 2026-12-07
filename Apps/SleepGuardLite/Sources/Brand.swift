@@ -1,4 +1,5 @@
 import AppShell
+import SleepDomain
 import SleepGuardDesignKit
 import SwiftUI
 
@@ -9,10 +10,13 @@ nonisolated struct SleepGuardLiteBrand: BrandComposition {
   let configuration = BrandConfiguration(
     theme: .lite,
     tabs: [.statistics, .history, .settings],
-    health: nil,
     appStoreID: nil,
     snoreInterrupter: false,
     learnURL: nil)
+
+  func makeHealthAccess() -> (any HealthAccessPort)? {
+    nil
+  }
 }
 
 let appBrand = SleepGuardLiteBrand()

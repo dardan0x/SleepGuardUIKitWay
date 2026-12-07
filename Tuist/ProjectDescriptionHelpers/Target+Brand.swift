@@ -41,6 +41,8 @@ public extension Target {
       dependencies: [
         .package(product: "AppShell"),
         .package(product: "SleepGuardDesignKit"),
+        // The port types a brand makes (`BrandComposition.makeHealthAccess()`).
+        .package(product: "SleepDomain"),
         // Each brand picks its preferences store (`BrandConfiguration.preferences`).
         .package(product: "SleepPersistenceAdapter"),
       ] + (brand.usesHealthKit ? [.package(product: "SleepHealthAdapter")] : []),

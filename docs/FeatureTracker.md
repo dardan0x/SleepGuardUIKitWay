@@ -2,7 +2,7 @@
 
 > Updated by the AI after every task. This is the source of truth for project state.
 
-Last updated: 2026-12-04
+Last updated: 2026-12-06
 
 ---
 
@@ -16,8 +16,8 @@ Last updated: 2026-12-04
 | Backlog | 0 |
 | Blocked | 0 |
 | — | — |
-| Total Tasks | 88 |
-| Tasks Done | 87 |
+| Total Tasks | 89 |
+| Tasks Done | 88 |
 | Tasks In Progress | 1 |
 | Tasks Blocked | 0 |
 | Tasks Backlog | 0 |
@@ -41,7 +41,7 @@ Last updated: 2026-12-04
 | F9 | Showcase polish | P2 | In Progress (T4: screenshots after the UI polish) | 3/4 | ████████░░ 75% | [tracker](trackers/f9-showcase-polish.md) |
 | F11 | UIKit screen containers | P2 | Done | 1/1 | ██████████ 100% | [tracker](trackers/f11-uikit-screen-containers.md) |
 | F12 | View models and factories | P2 | Done | 1/1 | ██████████ 100% | [tracker](trackers/f12-view-models.md) |
-| F13 | Architecture review fixes | P0/P1 | Done | 24/24 | ██████████ 100% | [tracker](trackers/f13-architecture-review.md) |
+| F13 | Architecture review fixes | P0/P1 | Done | 25/25 | ██████████ 100% | [tracker](trackers/f13-architecture-review.md) |
 | F14 | Snapshot tests | P2 | Done (CI on iOS 26.2 unverified) | 1/1 | ██████████ 100% | [tracker](trackers/f14-snapshot-tests.md) |
 
 ## Currently Active
@@ -66,6 +66,7 @@ Last updated: 2026-12-04
 
 | Date | Task | Event | Notes |
 |------|------|-------|-------|
+| 2026-12-06 | F13-T26 | Completed | The brand's composition makes the Health port; `BrandConfiguration` is only values (ADR 0006 amended). Branch `feature/f13/t26-brand-health-port` |
 | 2026-12-04 | F14-T1 | Completed | Screen snapshots per brand, swift-snapshot-testing 1.19.7 (ADR 0015). Branch `feature/f14/t1-snapshot-tests` |
 | 2026-11-27 | F13-T24 | Completed | Role suffixes `…Port`, `…UseCase`, `…Adapter` (ADR 0014). Branch `feature/f13/t24-role-suffixes` |
 | 2026-11-27 | F13-T23 | Completed | README for the current architecture. Branch `feature/f13/t23-readme` |

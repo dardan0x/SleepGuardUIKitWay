@@ -7,7 +7,7 @@ A brand is a separate app on the same product: its own name, icon, colours, bund
 | Piece | Where | Decides |
 |---|---|---|
 | An entry in `Brand.all` | `Tuist/ProjectDescriptionHelpers/Brand.swift` | Build time: target name, display name, bundle id, URL scheme, whether `SleepHealthAdapter` (HealthKit) is linked |
-| `Brand.swift` | `Apps/<Name>/Sources/` | Run time: theme, tabs, Apple Health port, Snore Interrupter, Learn page, App Store id (`BrandConfiguration`) |
+| `Brand.swift` | `Apps/<Name>/Sources/` | Run time: theme, tabs, Snore Interrupter, Learn page, App Store id (`BrandConfiguration`), and the Apple Health port (`makeHealthAccess()`) |
 | Asset catalog | `Apps/<Name>/Resources/Assets.xcassets` | App icon, `BrandAccent` (tint), `LaunchBackground` |
 | Entitlements | `Apps/<Name>/<Name>.entitlements` | App group; HealthKit when the brand uses it |
 
@@ -44,10 +44,13 @@ nonisolated struct DawnBrand: BrandComposition {
   let configuration = BrandConfiguration(
     theme: .dawn,
     tabs: [.statistics, .history, .settings],
-    health: SleepHealthAdapter.makeHealthAccess(),
     appStoreID: nil,
     snoreInterrupter: false,
     learnURL: nil)
+
+  func makeHealthAccess() -> (any HealthAccessPort)? {
+    SleepHealthAdapter.makeHealthAccess()
+  }
 }
 
 let appBrand = DawnBrand()
@@ -69,7 +72,7 @@ private extension Theme {
 ```
 
 - `appBrand` is the one name the shared scene delegate looks for: it passes it to `AppShell.bootstrap(brand:)`. Each brand's type has its own name (`DawnBrand`), and nothing is swapped by target membership.
-- `BrandConfiguration` has no default values. Leave one out and the brand doesn't compile, so a new capability can't be forgotten in one brand.
+- `BrandConfiguration` has no default values, and `makeHealthAccess()` no default implementation (a brand without HealthKit returns `nil`). Leave one out and the brand doesn't compile, so a new capability can't be forgotten in one brand.
 - Dawn's mix: Apple Health (and with it sleep stages, the Health rows and the onboarding's Health page), no Snore Interrupter (no prestart row, nothing at night), no Learn tab. No other brand has this combination; nothing outside this file had to change for it.
 - The theme starts from SleepGuard's and changes colours only. A brand can also change type design and corner radii (Nocturne does).
 
@@ -119,4 +122,4 @@ No package, feature, flow, script or test changed. All four brands' in-app tests
 
 - Strings are shared, so every brand speaks the same copy. A brand-specific string would be a value in `BrandConfiguration`, not a fork of the catalog.
 - Screen layouts are shared with SleepGuard (ADR 0005). A brand changes how they look through its theme, not their structure.
-- A capability that no brand has yet (a Watch app, say) needs the shell to grow first: a port or a value in `BrandConfiguration` (ADR 0006). That's a change to the shell, and every brand states its choice.
+- A capability that no brand has yet (a Watch app, say) needs the shell to grow first: a value in `BrandConfiguration` or a port the `BrandComposition` makes (ADR 0006). That's a change to the shell, and every brand states its choice.

@@ -47,7 +47,7 @@ Further reading: [Architecture](docs/ARCHITECTURE.md) (the full reference, check
 | **SleepGuard Lite** | Teal | No HealthKit linked, no Interrupter, no Learn |
 | **Dawn** | Warm sunrise | Apple Health; no Interrupter, no Learn |
 
-A brand is a `BrandConfiguration` value, an asset catalog and an entry in the Tuist brand list. Adding Dawn changed 8 files (+117 lines) and no feature or domain code.
+A brand is a `BrandComposition` (its `BrandConfiguration` values and its Health port), an asset catalog and an entry in the Tuist brand list. Adding Dawn changed 8 files (+117 lines) and no feature or domain code.
 
 ---
 
@@ -119,7 +119,7 @@ public struct EnrichNightWithStagesUseCase: Sendable {
 ## Modules
 
 ```
-Apps/<Brand>             Brand.swift: BrandConfiguration (theme, tabs, Health port, capabilities)
+Apps/<Brand>             Brand.swift: BrandComposition (theme, tabs, capabilities; makes the Health port)
 └─► AppShell             composition root: coordinators, flows, factories, Factory container
     ├─► Features         8 modules of UIKit screens hosting the shared content: Dependencies in, Routes out
     ├─► ScreenKit        ScreenController, ContentListController, ScreenChrome, Navigator
@@ -223,7 +223,7 @@ The shared package contains no ports, dependency injection, navigation or lifecy
 - **Storage access.** The records are the shared ones, but only `SleepPersistenceAdapter`'s repository actor touches them, behind `SessionRepositoryPort`; everything else sees `Night` values. SleepGuard reads the same records with `@Query`.
 - **Composition.** Factory exists only in `AppShell`. Features receive closures and never see a container.
 - **Navigation.** Coordinators and flows over `UINavigationController` / `UITabBarController`.
-- **Brand variation.** Expressed through `BrandConfiguration`. A brand without HealthKit passes `nil` for the Health port. The shared content omits the stages card and the onboarding page because the value is absent, not because it knows about brands.
+- **Brand variation.** Expressed through `BrandComposition`: plain values in `BrandConfiguration`, and `makeHealthAccess()` for the Health port. A brand without HealthKit returns `nil`. The shared content omits the stages card and the onboarding page because the value is absent, not because it knows about brands.
 
 ### Binding
 

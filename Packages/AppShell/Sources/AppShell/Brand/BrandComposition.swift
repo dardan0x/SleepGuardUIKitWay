@@ -7,22 +7,27 @@ import SleepGuardDesignKit
 /// does not compile.
 ///
 /// Requirements are added when the shell first needs something that differs
-/// per brand. A capability that needs a framework only some brands link
-/// (HealthKit) arrives as a port the brand builds, or `nil`.
+/// per brand: a plain value goes into `configuration`; a capability that needs
+/// a framework only some brands link (HealthKit) is a method that makes its
+/// port, or returns `nil`. No requirement has a default, so a brand can't
+/// forget one.
 public nonisolated protocol BrandComposition: Sendable {
   var configuration: BrandConfiguration { get }
+
+  /// Apple Health for this brand, from `SleepHealthAdapter`, or `nil` if it
+  /// doesn't link HealthKit: no Health rows in Settings, and nights aren't
+  /// written there. The container calls it and keeps the result.
+  func makeHealthAccess() -> (any HealthAccessPort)?
 }
 
-/// The runtime differences between brands. Build-time identity (bundle id,
-/// display name, URL scheme, app group) lives in the Tuist brand list and
-/// reaches the app through Info.plist, so it isn't repeated here.
+/// The runtime differences between brands, as plain values. Build-time
+/// identity (bundle id, display name, URL scheme, app group) lives in the
+/// Tuist brand list and reaches the app through Info.plist, so it isn't
+/// repeated here.
 public nonisolated struct BrandConfiguration: Sendable {
   public var theme: Theme
   /// The tab bar, in order.
   public var tabs: [AppTab]
-  /// Apple Health, from `SleepHealthAdapter` in brands that link it. `nil`: no
-  /// Health rows in Settings, and nights aren't written there.
-  public var health: (any HealthAccessPort)?
   /// The App Store id, once the brand is published: Settings shows
   /// "Rate on App Store" only then.
   public var appStoreID: String?
@@ -36,13 +41,11 @@ public nonisolated struct BrandConfiguration: Sendable {
 
   /// Every value is stated by each brand: a capability can't be forgotten.
   public init(
-    theme: Theme, tabs: [AppTab], health: (any HealthAccessPort)?, appStoreID: String?, snoreInterrupter: Bool,
-    learnURL: URL?)
+    theme: Theme, tabs: [AppTab], appStoreID: String?, snoreInterrupter: Bool, learnURL: URL?)
   {
     precondition(!tabs.isEmpty, "A brand needs at least one tab")
     self.theme = theme
     self.tabs = tabs
-    self.health = health
     self.appStoreID = appStoreID
     self.snoreInterrupter = snoreInterrupter
     self.learnURL = learnURL

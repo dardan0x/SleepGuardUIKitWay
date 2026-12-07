@@ -1,4 +1,5 @@
 import AppShell
+import SleepDomain
 import SleepGuardDesignKit
 import SleepHealthAdapter
 import SwiftUI
@@ -10,10 +11,13 @@ nonisolated struct DawnBrand: BrandComposition {
   let configuration = BrandConfiguration(
     theme: .dawn,
     tabs: [.statistics, .history, .settings],
-    health: SleepHealthAdapter.makeHealthAccess(),
     appStoreID: nil,
     snoreInterrupter: false,
     learnURL: nil)
+
+  func makeHealthAccess() -> (any HealthAccessPort)? {
+    SleepHealthAdapter.makeHealthAccess()
+  }
 }
 
 let appBrand = DawnBrand()
