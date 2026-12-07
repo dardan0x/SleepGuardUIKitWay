@@ -101,7 +101,7 @@ public final class AppComposition {
     RecordingFlow(
       navigator: navigator, factory: RecordingFactory(container: container, compactHeight: compactHeight),
       commit: container.commitSession(), discardRecording: container.discardRecording(),
-      enforceStorageLimits: container.enforceStorageLimits(), device: container.deviceServices(),
+      measureSnores: container.measureSnores(), enforceStorageLimits: container.enforceStorageLimits(), device: container.deviceServices(),
       preferences: container.preferencesStore(), onClose: onClose)
   }
 
@@ -137,6 +137,10 @@ public final class AppComposition {
 
   var enforceStorageLimits: EnforceStorageLimitsUseCase {
     container.enforceStorageLimits()
+  }
+
+  var measureSnores: MeasureSnoresUseCase {
+    container.measureSnores()
   }
 
   var refreshStaleSummaries: RefreshStaleSummariesUseCase {
