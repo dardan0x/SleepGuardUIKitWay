@@ -21,7 +21,7 @@ SleepGuard's Sleep Apnea Signs (its F29) in this app. While a night records, the
 | ID | Task | Status | Depends On | Branch |
 |----|------|--------|------------|--------|
 | F16-T1 | Measure breathing while recording (Debug), Debug switch in Settings | Done | shared F29-T4 | `feature/f16/t1-measure-breathing` |
-| F16-T2 | Apple Health read, report use case | Backlog | shared F29-T5 | — |
+| F16-T2 | Apple Health read, report use case | Backlog (unblocked: shared F29-T5 done, needs a release) | shared F29-T5 | — |
 | F16-T3 | Highlight per brand, card, segmented sheet, snapshots, ADR | Backlog | shared F29-T6/T7 | — |
 
 Feature branch: `feature/f16-apnea-signs`. Task branches are merged into it locally; the owner merges it.
@@ -38,4 +38,4 @@ Feature branch: `feature/f16-apnea-signs`. Task branches are merged into it loca
 - Needs the shared release with F29-T4 (not tagged yet). With `TUIST_SHARED_LOCAL=1`: the in-app lane passes for all four brands, and SleepDomainTests (90) pass against the local shared. The standalone package lanes build against the pinned release, so they pass only after the bump.
 - The Settings snapshots (all four brands) gained the Debug "Sleep Apnea Signs" row.
 
-**Proposed highlights for F16-T3** (`Palette.highlight`): Nocturne `#5B4BFF`, Dawn `#C84B2F` (may read as a warning; a blue is the alternative), Lite `#2B7FD9`.
+**Proposed highlights for F16-T3** (`Palette.highlight`): Nocturne `#5B4BFF`, Dawn `#3B6FD4` (a blue; owner, 2026-12-09: rust reads as a warning), Lite `#2B7FD9`.
