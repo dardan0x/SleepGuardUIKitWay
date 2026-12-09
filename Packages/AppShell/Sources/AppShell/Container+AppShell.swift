@@ -210,6 +210,10 @@ extension Container {
     }
   }
 
+  var loadApneaSigns: Factory<LoadApneaSignsUseCase> {
+    self { LoadApneaSignsUseCase(sessions: self.sessionRepository(), health: self.healthAccess()) }
+  }
+
   var loadSnoringPatterns: Factory<LoadSnoringPatternsUseCase> {
     self { LoadSnoringPatternsUseCase(sessions: self.sessionRepository()) }
   }

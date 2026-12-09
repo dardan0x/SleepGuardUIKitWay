@@ -1,6 +1,9 @@
+import Foundation
 import ScreenKit
 import SettingsFeature
+import SleepCore
 import SleepDomain
+import SleepLogging
 import StatisticsFeature
 import UIKit
 
@@ -43,6 +46,11 @@ final class StatisticsFlow: NightDetailHosting {
     if hasSnoringPatterns {
       openSnoringPatterns = { [weak self] in self?.showSnoringPatterns() }
     }
+    #if DEBUG
+    let openApneaSigns: (@MainActor () -> Void)? = { [weak self] in self?.showApneaSigns() }
+    #else
+    let openApneaSigns: (@MainActor () -> Void)? = nil
+    #endif
     navigator.setRoot(screens.makeDashboard(
       routes: StatisticsRoutes(
         startRecording: { [weak self] in self?.onStartRecording() },
@@ -51,6 +59,7 @@ final class StatisticsFlow: NightDetailHosting {
         showLastSevenNights: { [weak self] in self?.showLastSevenNights() },
         showStagesInfo: { [weak self] stages in self?.nightDetail.showStagesInfo(stages) },
         showSnoringPatterns: openSnoringPatterns,
+        showApneaSigns: openApneaSigns,
         openProfile: { [weak self] in self?.openProfile() },
         dismissProfilePrompt: { [weak self] in self?.dismissProfilePrompt() })))
   }
@@ -65,6 +74,25 @@ final class StatisticsFlow: NightDetailHosting {
   private func showSnoringPatterns() {
     navigator.present(style: .sheet(detents: [.large])) { close in
       screens.makeSnoringPatterns(routes: SnoringPatternsRoutes(close: close))
+    }
+  }
+
+  /// Sleep Apnea Signs (Debug builds), with Snoring Patterns as its second part.
+  private func showApneaSigns() {
+    navigator.present(style: .sheet(detents: [.large])) { close in
+      screens.makeApneaSigns(routes: ApneaSignsRoutes(
+        close: close, share: { [weak self] report in self?.share(report) }))
+    }
+  }
+
+  /// The report as a PDF, in the share sheet over the Sleep Apnea Signs sheet.
+  private func share(_ report: ApneaSignsReport) {
+    do {
+      let url = try ApneaSignsExport.write(
+        report, appName: NightDetailNavigation.appName, to: FileManager.default.temporaryDirectory)
+      navigator.present(ShareSheet.make(url), style: .sheet(detents: [.medium, .large]))
+    } catch {
+      Log.storage.error("Sleep apnea signs PDF not made: \(error.localizedDescription, privacy: .public)")
     }
   }
 

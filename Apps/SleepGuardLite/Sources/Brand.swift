@@ -33,6 +33,7 @@ private extension Theme {
     theme.palette.bgElevated = Color(hex: "#244240")
     theme.palette.border = Color(hex: "#2A4A47")
     theme.palette.accent = Color(hex: "#2EC4B6")
+    theme.palette.highlight = Color(hex: "#2B7FD9")
     return theme
   }()
 }

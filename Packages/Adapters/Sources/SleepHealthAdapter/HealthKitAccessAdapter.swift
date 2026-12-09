@@ -11,6 +11,7 @@ import SleepLogging
 /// port's shape and the logging.
 struct HealthKitAccessAdapter: HealthAccessPort {
   private let health = HealthKitSleep()
+  private let breathing = HealthKitBreathing()
 
   func requestAuthorization() async -> Bool {
     do {
@@ -30,6 +31,23 @@ struct HealthKitAccessAdapter: HealthAccessPort {
       try await health.save(night, summary: summary)
     } catch {
       Log.health.error("Writing the night to Health failed: \(error.localizedDescription, privacy: .public)")
+    }
+  }
+
+  func requestBreathingAuthorization() async {
+    do {
+      try await breathing.requestAuthorization()
+    } catch {
+      Log.health.error("Breathing authorization failed: \(error.localizedDescription, privacy: .public)")
+    }
+  }
+
+  func breathingData(from start: Date, to end: Date) async -> AppleBreathingData {
+    do {
+      return try await breathing.data(from: start, to: end)
+    } catch {
+      Log.health.error("Reading breathing data failed: \(error.localizedDescription, privacy: .public)")
+      return .none
     }
   }
 }
