@@ -163,6 +163,34 @@ struct RecordingSessionTests {
     #expect(draft.events.count == 1)
   }
 
+  // MARK: - Breathing (Sleep Apnea Signs)
+
+  @Test func withTheCheckOnTheNightCarriesItsBreathing() async throws {
+    let capture = FakeAudioCapture()
+    let checkpoints = FakeRecordingCheckpointStore()
+    let session = RecordingSession(
+      capture: capture, settings: .init(measuresBreathing: true), checkpoints: checkpoints, start: Sample.start)
+    _ = try await session.start()
+    #expect(capture.measuresBreathing)
+    for tick in 1...80 {
+      capture.send(CaptureSample(
+        time: Sample.at(Double(tick) * 0.05), db: -50, peakDB: -50, spectralScore: 0, snoreConfidence: 0,
+        speechConfidence: 0, breathingDB: -60))
+    }
+    let draft = await session.stop(at: Sample.at(4))
+    #expect(draft.breathing?.version == BreathingPauseFinder.version)
+    #expect(draft.night(end: Sample.at(4)).breathing == draft.breathing)
+  }
+
+  @Test func withTheCheckOffNothingIsMeasured() async throws {
+    let capture = FakeAudioCapture()
+    let session = RecordingSession(capture: capture, start: Sample.start)
+    _ = try await session.start()
+    #expect(!capture.measuresBreathing)
+    let draft = await session.stop(at: Sample.at(1))
+    #expect(draft.breathing == nil)
+  }
+
   @Test func snapshotsComeAtMostFiveTimesASecond() async throws {
     let capture = FakeAudioCapture()
     let session = RecordingSession(capture: capture, start: Sample.start)

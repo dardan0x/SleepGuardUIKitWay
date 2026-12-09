@@ -23,7 +23,8 @@ extension SettingsViewController {
       preserveRawAudio: viewModel.showsDebugRows ? binding(\.preserveRawAudio, preferences) : nil,
       snoringPatterns: viewModel.hasSnoringPatterns
         ? Binding(get: { preferences.snoringPatternsEnabled }, set: { viewModel.setSnoringPatterns($0) })
-        : nil)
+        : nil,
+      apneaSigns: viewModel.showsDebugRows ? binding(\.apneaSignsEnabled, preferences) : nil)
   }
 
   func profile(_ preferences: AppPreferences) -> SettingsProfile {

@@ -31,7 +31,8 @@ public protocol AudioCapturePort: AnyObject, Sendable {
   /// pauses the samples briefly. With `rawAudioFileName`, every buffer is also
   /// written to that file in the clips folder (`RawRecording`), and the
   /// spectral score is computed (it is only logged; otherwise it is 0).
-  func start(rawAudioFileName: String?) throws -> AsyncStream<CaptureEvent>
+  /// With `measuresBreathing`, samples carry `breathingDB` (Sleep Apnea Signs).
+  func start(rawAudioFileName: String?, measuresBreathing: Bool) throws -> AsyncStream<CaptureEvent>
   /// Writes the microphone into the clip for event `id` until `closeClip`
   /// or `discardClip`. A clip still open is discarded first.
   func startClip(id: UUID) throws
@@ -60,6 +61,6 @@ public protocol AudioCapturePort: AnyObject, Sendable {
 public extension AudioCapturePort {
   /// Starts listening without keeping the raw audio.
   func start() throws -> AsyncStream<CaptureEvent> {
-    try start(rawAudioFileName: nil)
+    try start(rawAudioFileName: nil, measuresBreathing: false)
   }
 }
