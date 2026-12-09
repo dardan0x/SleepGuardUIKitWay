@@ -4,7 +4,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Status** | Done (Debug only; needs the next shared release) |
+| **Status** | Done (Debug only) |
 | **Priority** | P1 |
 | **Milestone** | M4 |
 | **Blocked By** | — |
@@ -48,4 +48,4 @@ Feature branch: `feature/f16-apnea-signs`. Task branches are merged into it loca
 - `StatisticsRoutes.showApneaSigns`: set by `StatisticsFlow` only in Debug; the card replaces the Snoring Patterns card. The PDF goes to the share sheet.
 - Brand highlights: Nocturne `#5B4BFF`, Dawn `#3B6FD4`, Lite `#2B7FD9`. The Settings snapshots of those three brands re-recorded (the Debug row's icon tile).
 - Shared: `apneaSignsShowsSnoring` and `apneaSignsUsesAppleWatch` added to `SleepPreferences` (Shared `2f7d8fd`, not tagged). Until the owner tags it, the standalone Features and AppShell lanes fail on the pinned 0.40.0; against the local shared, Features (all suites), AppShell (86) and the in-app lane pass.
-- Next: after the tag, `sh scripts/bump-shared.sh <version>`, run every lane, commit.
+- Shared 0.41.0 (tagged by the owner): every lane passes on the pinned release.
