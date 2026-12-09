@@ -21,6 +21,8 @@ public final class FakeAudioCapture: AudioCapturePort {
   public private(set) var calls: [Call] = []
   /// The raw audio file the last `start` was asked to keep.
   public private(set) var rawAudioFileName: String?
+  /// What the last `start` asked for.
+  public private(set) var measuresBreathing = false
   /// Between `pause` and `resume`: a test stops sending samples, as the
   /// microphone would.
   public private(set) var isPaused = false
@@ -46,9 +48,10 @@ public final class FakeAudioCapture: AudioCapturePort {
     calls.append(.coolDown)
   }
 
-  public func start(rawAudioFileName: String?) throws -> AsyncStream<CaptureEvent> {
+  public func start(rawAudioFileName: String?, measuresBreathing: Bool) throws -> AsyncStream<CaptureEvent> {
     calls.append(.start)
     self.rawAudioFileName = rawAudioFileName
+    self.measuresBreathing = measuresBreathing
     if let startError { throw startError }
     let (stream, continuation) = AsyncStream.makeStream(of: CaptureEvent.self)
     self.continuation = continuation
