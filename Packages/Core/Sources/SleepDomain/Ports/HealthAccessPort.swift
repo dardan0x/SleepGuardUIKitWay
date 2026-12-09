@@ -10,4 +10,11 @@ public protocol HealthAccessPort: SleepStageSourcePort {
   /// Writes the night as time asleep, with its snoring as metadata. A failure
   /// is logged, never thrown: the night is already saved here.
   func save(_ night: Night, summary: NightSummary) async
+  /// Asks to read Apple Watch breathing data, separately from sleep, so
+  /// people who allowed sleep aren't asked again until they want this.
+  func requestBreathingAuthorization() async
+  /// Apple Watch Breathing Disturbances and Apple's sleep apnea notifications
+  /// between the dates (iOS 18). `.none` when there are none, reading isn't
+  /// allowed (Health doesn't say which) or reading fails. Never stored.
+  func breathingData(from start: Date, to end: Date) async -> AppleBreathingData
 }

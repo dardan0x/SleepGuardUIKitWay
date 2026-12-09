@@ -31,7 +31,7 @@ public final class SnoringPatternsViewController: ScreenController {
   }
 }
 
-private extension SnoringPatternsViewModel.State {
+extension SnoringPatternsViewModel.State {
   var content: SnoringPatternsState {
     switch self {
     case .off: .off

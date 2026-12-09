@@ -4,13 +4,13 @@
 
 | Field | Value |
 |-------|-------|
-| **Status** | In Progress |
+| **Status** | Done (Debug only; needs the next shared release) |
 | **Priority** | P1 |
 | **Milestone** | M4 |
 | **Blocked By** | — |
 | **Started** | 2026-12-09 |
-| **Completed** | — |
-| **Feature Doc** | — |
+| **Completed** | 2026-12-09 |
+| **Feature Doc** | [ADR 0017](../adr/0017-apnea-signs.md) |
 
 ## Summary
 
@@ -21,8 +21,8 @@ SleepGuard's Sleep Apnea Signs (its F29) in this app. While a night records, the
 | ID | Task | Status | Depends On | Branch |
 |----|------|--------|------------|--------|
 | F16-T1 | Measure breathing while recording (Debug), Debug switch in Settings | Done | shared F29-T4 | `feature/f16/t1-measure-breathing` |
-| F16-T2 | Apple Health read, report use case | Backlog (unblocked: shared F29-T5 done, needs a release) | shared F29-T5 | — |
-| F16-T3 | Highlight per brand, card, segmented sheet, snapshots, ADR | Backlog | shared F29-T6/T7 | — |
+| F16-T2 | Apple Health read, report use case, sheet, Debug card | Done | shared F29-T5–T7 | `feature/f16/t2-apnea-signs-screen` |
+| F16-T3 | Highlight per brand, snapshots, ADR 0017 | Done | shared F29-T6/T7 | `feature/f16/t2-apnea-signs-screen` |
 
 Feature branch: `feature/f16-apnea-signs`. Task branches are merged into it locally; the owner merges it.
 
@@ -39,3 +39,13 @@ Feature branch: `feature/f16-apnea-signs`. Task branches are merged into it loca
 - The Settings snapshots (all four brands) gained the Debug "Sleep Apnea Signs" row.
 
 **Proposed highlights for F16-T3** (`Palette.highlight`): Nocturne `#5B4BFF`, Dawn `#3B6FD4` (a blue; owner, 2026-12-09: rust reads as a warning), Lite `#2B7FD9`.
+
+### F16-T2 and T3 — The sheet, Apple Health and brand highlights
+
+- `HealthAccessPort`: `requestBreathingAuthorization()`, `breathingData(from:to:)` over the shared `HealthKitBreathing`; `FakeHealthAccess` gained both.
+- `LoadApneaSignsUseCase` (SleepDomain): nights with breathing in the window; with Apple Watch data on, Apple's data and stages for nights without them. 3 tests.
+- `ApneaSignsViewModel` (on/off, part shown, Apple Watch, share; holds `SnoringPatternsViewModel`) and `ApneaSignsViewController` (shared `SleepApneaSignsContent`); `ApneaSignsExport` writes the shared PDF. 6 tests.
+- `StatisticsRoutes.showApneaSigns`: set by `StatisticsFlow` only in Debug; the card replaces the Snoring Patterns card. The PDF goes to the share sheet.
+- Brand highlights: Nocturne `#5B4BFF`, Dawn `#3B6FD4`, Lite `#2B7FD9`. The Settings snapshots of those three brands re-recorded (the Debug row's icon tile).
+- Shared: `apneaSignsShowsSnoring` and `apneaSignsUsesAppleWatch` added to `SleepPreferences` (Shared `2f7d8fd`, not tagged). Until the owner tags it, the standalone Features and AppShell lanes fail on the pinned 0.40.0; against the local shared, Features (all suites), AppShell (86) and the in-app lane pass.
+- Next: after the tag, `sh scripts/bump-shared.sh <version>`, run every lane, commit.

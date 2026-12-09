@@ -1,0 +1,93 @@
+import Foundation
+import SleepCore
+import SleepDomain
+import SleepDomainTestSupport
+import Testing
+@testable import StatisticsFeature
+
+/// Off until turned on; the part shown and the Apple Watch choice are stored;
+/// Apple Watch asks Health and exists only with Health.
+@MainActor
+struct ApneaSignsViewModelTests {
+  private func viewModel(
+    _ store: FakePreferencesStore, health: FakeHealthAccess? = nil,
+    share: @escaping @MainActor (ApneaSignsReport) -> Void = { _ in }) -> ApneaSignsViewModel
+  {
+    let sessions = FakeSessionRepository()
+    let snoring = SnoringPatternsViewModel(
+      dependencies: SnoringPatternsDependencies(
+        preferences: store, loadPatterns: LoadSnoringPatternsUseCase(sessions: sessions), measureSnores: {}),
+      routes: SnoringPatternsRoutes(close: {}))
+    var request: (@MainActor () async -> Void)?
+    if let health { request = { await health.requestBreathingAuthorization() } }
+    return ApneaSignsViewModel(
+      dependencies: ApneaSignsDependencies(
+        preferences: store, loadSigns: LoadApneaSignsUseCase(sessions: sessions, health: health),
+        requestBreathingAccess: request),
+      snoring: snoring, routes: ApneaSignsRoutes(close: {}, share: share))
+  }
+
+  private func store(_ change: (inout AppPreferences) -> Void = { _ in }) -> FakePreferencesStore {
+    var preferences = AppPreferences()
+    change(&preferences)
+    return FakePreferencesStore(preferences)
+  }
+
+  @Test func offShowsTheIntroOnTheStoredPart() async {
+    let viewModel = viewModel(store { $0.apneaSignsShowsSnoring = true })
+    viewModel.load()
+    await viewModel.working?.value
+    #expect(viewModel.state == .off)
+    #expect(viewModel.showsSnoring)
+  }
+
+  @Test func turningOnStoresItAndShowsTheReportThatShares() async {
+    let store = store()
+    var shared: [ApneaSignsOutcome] = []
+    let viewModel = viewModel(store, share: { shared.append($0.outcome) })
+    viewModel.turnOn()
+    #expect(viewModel.state == .loading)
+    await viewModel.working?.value
+    #expect(await store.preferences.apneaSignsEnabled)
+    #expect(viewModel.state == .loaded(ApneaSigns.make(from: [], apple: .none, now: Date())))
+    viewModel.share()
+    #expect(shared == [.notEnoughData])
+  }
+
+  @Test func turningOffStoresIt() async {
+    let store = store { $0.apneaSignsEnabled = true }
+    let viewModel = viewModel(store)
+    viewModel.turnOff()
+    await viewModel.working?.value
+    #expect(viewModel.state == .off)
+    #expect(await store.preferences.apneaSignsEnabled == false)
+  }
+
+  @Test func theChosenPartIsStored() async {
+    let store = store()
+    let viewModel = viewModel(store)
+    viewModel.showSnoring(true)
+    await viewModel.working?.value
+    #expect(await store.preferences.apneaSignsShowsSnoring)
+  }
+
+  @Test func appleWatchAsksHealthAndIsStored() async {
+    let store = store()
+    let health = FakeHealthAccess()
+    let viewModel = viewModel(store, health: health)
+    viewModel.useAppleWatch(true)
+    await viewModel.working?.value
+    #expect(viewModel.usesAppleWatch)
+    #expect(await store.preferences.apneaSignsUsesAppleWatch)
+    #expect(await health.breathingRequests == 1)
+  }
+
+  @Test func withoutHealthThereIsNoAppleWatch() async {
+    let store = store { $0.apneaSignsUsesAppleWatch = true }
+    let viewModel = viewModel(store)
+    viewModel.load()
+    await viewModel.working?.value
+    #expect(viewModel.hasAppleWatch == false)
+    #expect(viewModel.usesAppleWatch == false)
+  }
+}

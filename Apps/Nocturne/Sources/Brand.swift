@@ -33,6 +33,7 @@ private extension Theme {
     theme.palette.bgElevated = Color(hex: "#3A2C66")
     theme.palette.border = Color(hex: "#3A2C66")
     theme.palette.accent = Color(hex: "#9B7BFF")
+    theme.palette.highlight = Color(hex: "#5B4BFF")
     theme.palette.destructive = Color(hex: "#FFB547")
     theme.palette.tabInactive = Color(hex: "#8A80A8")
     theme.palette.textTertiary = Color(hex: "#9A90B8")

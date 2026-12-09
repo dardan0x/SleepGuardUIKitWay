@@ -48,12 +48,15 @@ public actor FakeProfileStore: ProfileStorePort {
 public actor FakeHealthAccess: HealthAccessPort {
   public private(set) var saved: [Night.ID] = []
   public private(set) var requests = 0
+  public private(set) var breathingRequests = 0
   private let granted: Bool
   private let stages: [SleepStageSegment]
+  private let breathing: AppleBreathingData
 
-  public init(granted: Bool = true, stages: [SleepStageSegment] = []) {
+  public init(granted: Bool = true, stages: [SleepStageSegment] = [], breathing: AppleBreathingData = .none) {
     self.granted = granted
     self.stages = stages
+    self.breathing = breathing
   }
 
   public func stages(from _: Date, to _: Date) async throws -> [SleepStageSegment] {
@@ -67,6 +70,14 @@ public actor FakeHealthAccess: HealthAccessPort {
 
   public func save(_ night: Night, summary _: NightSummary) async {
     saved.append(night.id)
+  }
+
+  public func requestBreathingAuthorization() async {
+    breathingRequests += 1
+  }
+
+  public func breathingData(from _: Date, to _: Date) async -> AppleBreathingData {
+    breathing
   }
 }
 
