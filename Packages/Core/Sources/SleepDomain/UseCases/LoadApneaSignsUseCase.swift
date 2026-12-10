@@ -3,8 +3,9 @@ import SleepCore
 
 /// The Sleep Apnea Signs report on the last 30 days: the nights recorded with
 /// the check on, and with Apple Watch data on, Apple's breathing data and the
-/// sleep stages of nights that have none. Made by SleepCore's `ApneaSigns`
-/// (the same as SleepGuard's); nothing read from Health is stored.
+/// sleep stages of nights that have none. Read and made by SleepCore's
+/// `ApneaSigns.report` (the same as SleepGuard's); nothing read from Health is
+/// stored.
 public struct LoadApneaSignsUseCase: Sendable {
   private let sessions: any SessionRepositoryPort
   /// `nil` in brands without Apple Health.
@@ -21,15 +22,10 @@ public struct LoadApneaSignsUseCase: Sendable {
 
   public func callAsFunction(usesAppleWatch: Bool) async throws -> ApneaSignsReport {
     let now = now()
-    let since = ApneaSigns.windowStart(now: now)
-    var nights = try await sessions.measuredNights(since: since).map(\.night).filter { $0.breathing != nil }
-    var apple = AppleBreathingData.none
-    if usesAppleWatch, let health {
-      for index in nights.indices where nights[index].sleepStages.isEmpty {
-        nights[index].sleepStages = (try? await health.stages(from: nights[index].start, to: nights[index].end)) ?? []
-      }
-      apple = await health.breathingData(from: since, to: now)
-    }
-    return ApneaSigns.make(from: nights, apple: apple, now: now)
+    let nights = try await sessions.measuredNights(since: ApneaSigns.windowStart(now: now)).map(\.night)
+    return await ApneaSigns.report(
+      on: nights, usesAppleWatch: usesAppleWatch && health != nil, now: now,
+      stages: { night in (try? await health?.stages(from: night.start, to: night.end)) ?? [] },
+      apple: { from, to in await health?.breathingData(from: from, to: to) ?? .none })
   }
 }
