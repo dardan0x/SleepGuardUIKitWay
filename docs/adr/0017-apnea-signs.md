@@ -27,3 +27,7 @@ SleepGuard's F29 listens for pauses in breathing while recording and lists signs
 
 - **A `BrandConfiguration` value, `false` everywhere** (the first plan): it adds a release switch nobody may turn on yet, and in Debug it would hide the feature from the brands that need trying.
 - **A separate Health port:** the existing one already belongs only to brands that link HealthKit.
+
+## Amendment (F17): pause clips
+
+As SleepGuard's ADR 0013 amendment: short clips of pauses are kept only from nights at the sign level, at most 5 per night, deleted when the report finds no signs, when they leave the 30-day window, and when the check is turned off. They have their own audio (SleepAudioKit's ring), so snore detection, snoring clips and the Snore Interrupter are unchanged; `PauseClipTests.measuringBreathingLeavesSnoringUnchanged` checks it. Which clips stay is SleepCore's `PauseClips`; this app decides it in `CommitSessionUseCase` and `PrunePauseClipsUseCase`. Nothing is uploaded and the PDF has no audio.

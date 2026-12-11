@@ -21,6 +21,11 @@ public final class ApneaSignsViewController: ScreenController {
     viewModel.load()
   }
 
+  override public func viewDidDisappear(_ animated: Bool) {
+    super.viewDidDisappear(animated)
+    viewModel.stopClip()
+  }
+
   private func redraw() {
     let viewModel = viewModel
     let snoring = viewModel.snoring
@@ -34,7 +39,10 @@ public final class ApneaSignsViewController: ScreenController {
       actions: ApneaSignsActions(
         turnOn: { viewModel.turnOn() }, turnOff: { viewModel.turnOff() }, retry: { viewModel.retry() },
         share: { viewModel.share() }, close: { viewModel.close() },
-        snoringTurnOn: { snoring.turnOn() }, snoringTurnOff: { snoring.turnOff() }, snoringRetry: { snoring.load() })))
+        snoringTurnOn: { snoring.turnOn() }, snoringTurnOff: { snoring.turnOff() }, snoringRetry: { snoring.load() },
+        playClip: { viewModel.toggleClip($0) }),
+      pauseClips: viewModel.pauseClips.map { ApneaPauseClip(id: $0.fileName, start: $0.start, duration: $0.duration) },
+      playingClip: viewModel.playingClip))
   }
 }
 

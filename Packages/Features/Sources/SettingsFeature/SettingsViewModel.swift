@@ -95,6 +95,14 @@ public final class SettingsViewModel {
     }
   }
 
+  /// Off deletes the pause clips, after the change is saved.
+  public func setApneaSigns(_ isOn: Bool) {
+    change { $0.apneaSignsEnabled = isOn }
+    guard !isOn else { return }
+    let prune = dependencies.prunePauseClips
+    enqueue { _ in await prune() }
+  }
+
   /// Not asked yet: ask. Denied: the system Settings.
   public func tapMicrophone() {
     tapped(microphone, request: dependencies.requestMicrophone)

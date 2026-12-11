@@ -8,14 +8,26 @@ public struct ApneaSignsDependencies {
   public var loadSigns: LoadApneaSignsUseCase
   /// Asks Health for the breathing data; `nil` in brands without Apple Health.
   public var requestBreathingAccess: (@MainActor () async -> Void)?
+  /// Deletes the pause clips no longer needed (every one once the check is off).
+  public var prunePauseClips: @MainActor () async -> Void
+  /// Where a pause clip is, `nil` when it is gone.
+  public var clipURL: @MainActor (String) -> URL?
+  /// A player for one clip at a time.
+  public var makePlayer: @MainActor () -> any ClipPlayerPort
 
   public init(
     preferences: any PreferencesStorePort, loadSigns: LoadApneaSignsUseCase,
-    requestBreathingAccess: (@MainActor () async -> Void)?)
+    requestBreathingAccess: (@MainActor () async -> Void)?,
+    prunePauseClips: @escaping @MainActor () async -> Void,
+    clipURL: @escaping @MainActor (String) -> URL?,
+    makePlayer: @escaping @MainActor () -> any ClipPlayerPort)
   {
     self.preferences = preferences
     self.loadSigns = loadSigns
     self.requestBreathingAccess = requestBreathingAccess
+    self.prunePauseClips = prunePauseClips
+    self.clipURL = clipURL
+    self.makePlayer = makePlayer
   }
 }
 
@@ -48,6 +60,11 @@ public final class ApneaSignsViewModel {
   public private(set) var state: State = .loading
   public private(set) var showsSnoring = false
   public private(set) var usesAppleWatch = false
+  /// The newest kept pause clips, to listen to under the report.
+  public private(set) var pauseClips: [NightPauseClip] = []
+  /// The clip playing, by file name.
+  public private(set) var playingClip: String?
+  private var player: (any ClipPlayerPort)?
   public let snoring: SnoringPatternsViewModel
   /// The last load or change; awaited by tests.
   public private(set) var working: Task<Void, Never>?
@@ -77,9 +94,41 @@ public final class ApneaSignsViewModel {
     update { $0.apneaSignsEnabled = true }
   }
 
+  /// Off deletes the pause clips too.
   public func turnOff() {
     state = .off
-    update { $0.apneaSignsEnabled = false }
+    stopClip()
+    pauseClips = []
+    replaceWork { model in
+      var stored = await model.dependencies.preferences.load()
+      stored.apneaSignsEnabled = false
+      await model.dependencies.preferences.save(stored)
+      await model.dependencies.prunePauseClips()
+    }
+  }
+
+  /// Plays the clip, or stops it when it is the one playing.
+  public func toggleClip(_ fileName: String) {
+    let wasPlaying = playingClip == fileName
+    stopClip()
+    guard !wasPlaying, let clip = pauseClips.first(where: { $0.fileName == fileName }),
+          let url = dependencies.clipURL(fileName) else { return }
+    let player = dependencies.makePlayer()
+    do {
+      let length = try player.load(url)
+      try player.play(from: 0, for: length, onFinish: { [weak self] in self?.stopClip() })
+      self.player = player
+      playingClip = clip.fileName
+    } catch {
+      player.stop()
+    }
+  }
+
+  /// The sheet closed, or another clip starts.
+  public func stopClip() {
+    player?.stop()
+    player = nil
+    playingClip = nil
   }
 
   public func retry() {
@@ -127,7 +176,11 @@ public final class ApneaSignsViewModel {
 
   private func loadReport() async {
     do {
-      try await show(.loaded(dependencies.loadSigns(usesAppleWatch: usesAppleWatch)))
+      let report = try await dependencies.loadSigns(usesAppleWatch: usesAppleWatch)
+      let clips = (try? await dependencies.loadSigns.pauseClips()) ?? []
+      guard !Task.isCancelled else { return }
+      pauseClips = clips
+      show(.loaded(report))
     } catch {
       show(.failed)
     }

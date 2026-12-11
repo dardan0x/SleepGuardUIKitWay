@@ -144,6 +144,10 @@ public final class AppComposition {
     container.measureSnores()
   }
 
+  var prunePauseClips: PrunePauseClipsUseCase {
+    container.prunePauseClips()
+  }
+
   var refreshStaleSummaries: RefreshStaleSummariesUseCase {
     container.refreshStaleSummaries()
   }
@@ -155,7 +159,9 @@ public final class AppComposition {
   /// Debug: the sample nights and their clips, into the store (only an empty
   /// one, at launch; any, from Settings).
   /// The nights are SleepCore's `SampleNights` (the same as SleepGuard's),
-  /// with their clips and survey answers. Real data is left alone.
+  /// with their clips and survey answers; the 3 newest nights at the sign
+  /// level keep clips of their longest pauses, as a recorded night would
+  /// (`PauseClips`). Real data is left alone.
   func seedSampleNights(onlyIfEmpty: Bool) -> Task<Void, Never> {
     let repository = container.sessionRepository()
     let logs = container.lifestyleLogStore()
@@ -166,12 +172,18 @@ public final class AppComposition {
           var current = await repository.observeSummaries().makeAsyncIterator()
           guard let existing = await current.next(), existing.isEmpty else { return }
         }
-        let nights = SampleNights.make()
+        let nights = Self.withPauseClips(SampleNights.make())
         let samples = SampleNights.clips(of: nights)
+        let pauseClips = nights.flatMap { $0.breathing?.clips ?? [] }
         try await Task.detached(priority: .utility) {
           for clip in samples {
             try SleepAudioAdapter.writeSampleClip(
               to: clips.appendingPathComponent(clip.name), seconds: clip.seconds, intensity: clip.intensity)
+          }
+          for clip in pauseClips {
+            try SleepAudioAdapter.writeSampleClip(
+              to: clips.appendingPathComponent(clip.fileName), seconds: PauseClips.span(of: clip.pause).duration,
+              intensity: .light)
           }
         }.value
         let version = SleepScore.cacheVersion(for: .default)
@@ -185,5 +197,20 @@ public final class AppComposition {
         Log.storage.error("Seeding sample nights failed: \(error.localizedDescription, privacy: .public)")
       }
     }
+  }
+
+  private static func withPauseClips(_ nights: [Night]) -> [Night] {
+    var nights = nights
+    var kept = 0
+    for index in nights.indices.reversed() where kept < 3 {
+      guard var breathing = nights[index].breathing else { continue }
+      let pending = breathing.pauses.map { PauseClip(pause: $0, fileName: PauseClips.fileName(id: UUID())) }
+      let clips = PauseClips.kept(pending, of: nights[index])
+      guard !clips.isEmpty else { continue }
+      breathing.clips = clips
+      nights[index].breathing = breathing
+      kept += 1
+    }
+    return nights
   }
 }

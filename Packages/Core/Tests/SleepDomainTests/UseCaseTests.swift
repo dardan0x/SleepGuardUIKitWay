@@ -57,6 +57,7 @@ struct DeleteSessionTests {
       func observeSummaries() async -> AsyncStream<[NightSummary]> { await wrapping.observeSummaries() }
       func nightFiles() async throws -> [NightFiles] { try await wrapping.nightFiles() }
       func removeClips(of id: Night.ID) async throws { try await wrapping.removeClips(of: id) }
+      func removePauseClips(named names: Set<String>) async throws { try await wrapping.removePauseClips(named: names) }
       func clipsToMeasure(since _: Date) async throws -> [ClipToMeasure] { [] }
       func storeMeasurements(_: [NightEvent.ID: ClipMeasurement]) async throws {}
       func measuredNights(since _: Date) async throws -> [MeasuredNight] { [] }

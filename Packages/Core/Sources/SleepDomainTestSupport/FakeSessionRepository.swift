@@ -125,7 +125,9 @@ public actor FakeSessionRepository: SessionRepositoryPort {
   public func nightFiles() async throws -> [NightFiles] {
     try throwIfFailing()
     return sessions.values.sorted { $0.start < $1.start }.map {
-      NightFiles(id: $0.id, start: $0.start, clipFileNames: $0.events.compactMap(\.clipFileName))
+      NightFiles(
+        id: $0.id, start: $0.start, clipFileNames: $0.events.compactMap(\.clipFileName),
+        pauseClipFileNames: ($0.breathing?.clips ?? []).map(\.fileName))
     }
   }
 
@@ -135,7 +137,17 @@ public actor FakeSessionRepository: SessionRepositoryPort {
     for index in session.events.indices {
       session.events[index].clipFileName = nil
     }
+    session.breathing?.clips = nil
     sessions[id] = session
+  }
+
+  public func removePauseClips(named names: Set<String>) async throws {
+    try throwIfFailing()
+    for (id, session) in sessions {
+      guard let clips = session.breathing?.clips else { continue }
+      let kept = clips.filter { !names.contains($0.fileName) }
+      sessions[id]?.breathing?.clips = kept.isEmpty ? nil : kept
+    }
   }
 
   public func clipsToMeasure(since: Date) async throws -> [ClipToMeasure] {

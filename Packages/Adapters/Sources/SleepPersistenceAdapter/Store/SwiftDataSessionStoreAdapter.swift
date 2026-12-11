@@ -106,7 +106,9 @@ actor SwiftDataSessionStoreAdapter: SessionRepositoryPort {
 
   func nightFiles() async throws -> [NightFiles] {
     try modelContext.fetch(FetchDescriptor<NightRecord>(sortBy: [SortDescriptor(\.start)])).map { record in
-      NightFiles(id: record.id, start: record.start, clipFileNames: record.events.compactMap(\.clipFileName))
+      NightFiles(
+        id: record.id, start: record.start, clipFileNames: record.events.compactMap(\.clipFileName),
+        pauseClipFileNames: record.breathing?.clips?.map(\.fileName) ?? [])
     }
   }
 
@@ -115,8 +117,24 @@ actor SwiftDataSessionStoreAdapter: SessionRepositoryPort {
     for event in record.events {
       event.clipFileName = nil
     }
+    if var breathing = record.breathing, breathing.clips != nil {
+      breathing.clips = nil
+      record.breathing = breathing
+    }
     try modelContext.save()
     publish()
+  }
+
+  func removePauseClips(named names: Set<String>) async throws {
+    let records = try modelContext.fetch(FetchDescriptor<NightRecord>(predicate: #Predicate { $0.breathingData != nil }))
+    for record in records {
+      guard var breathing = record.breathing, let clips = breathing.clips else { continue }
+      let kept = clips.filter { !names.contains($0.fileName) }
+      guard kept.count != clips.count else { continue }
+      breathing.clips = kept.isEmpty ? nil : kept
+      record.breathing = breathing
+    }
+    try modelContext.save()
   }
 
   // Measurements aren't in the summaries, so these don't publish.

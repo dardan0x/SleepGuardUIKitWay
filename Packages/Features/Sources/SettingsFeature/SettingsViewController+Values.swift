@@ -24,7 +24,9 @@ extension SettingsViewController {
       snoringPatterns: viewModel.hasSnoringPatterns
         ? Binding(get: { preferences.snoringPatternsEnabled }, set: { viewModel.setSnoringPatterns($0) })
         : nil,
-      apneaSigns: viewModel.showsDebugRows ? binding(\.apneaSignsEnabled, preferences) : nil)
+      apneaSigns: viewModel.showsDebugRows
+        ? Binding(get: { preferences.apneaSignsEnabled }, set: { viewModel.setApneaSigns($0) })
+        : nil)
   }
 
   func profile(_ preferences: AppPreferences) -> SettingsProfile {

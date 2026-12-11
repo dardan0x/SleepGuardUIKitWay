@@ -14,7 +14,7 @@ import ProjectDescriptionHelpers
 let useLocalShared = Environment.sharedLocal.getBoolean(default: false)
 
 /// Must match the `exact:` version in the package manifests.
-let sharedVersion: Version = "0.44.0"
+let sharedVersion: Version = "0.45.0"
 
 let project = Project(
   name: "SleepGuardUIKitWay",

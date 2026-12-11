@@ -28,6 +28,9 @@ public struct SettingsDependencies {
   public var requestNotifications: @MainActor () async -> Bool
   /// Debug builds: keep raw audio, test the cleanup.
   public var showsDebugRows: Bool
+  /// Deletes the pause clips no longer needed (every one once Sleep Apnea
+  /// Signs is off).
+  public var prunePauseClips: @MainActor () async -> Void
 
   public init(
     preferences: any PreferencesStorePort,
@@ -40,7 +43,8 @@ public struct SettingsDependencies {
     requestMicrophone: @escaping @MainActor () async -> Bool,
     notifications: @escaping @MainActor () async -> PermissionState,
     requestNotifications: @escaping @MainActor () async -> Bool,
-    showsDebugRows: Bool)
+    showsDebugRows: Bool,
+    prunePauseClips: @escaping @MainActor () async -> Void = {})
   {
     self.preferences = preferences
     self.health = health
@@ -53,6 +57,7 @@ public struct SettingsDependencies {
     self.notifications = notifications
     self.requestNotifications = requestNotifications
     self.showsDebugRows = showsDebugRows
+    self.prunePauseClips = prunePauseClips
   }
 }
 
