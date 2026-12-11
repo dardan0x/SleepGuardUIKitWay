@@ -70,16 +70,19 @@ struct RecordingFactory {
   /// brand that has it, the Snore Interrupter over the same capture. The raw
   /// recording is kept only in Debug builds, when switched on.
   func makeModel(capture: any AudioCapturePort, preferences: AppPreferences) -> LiveRecordingModel {
+    // Sleep Apnea Signs is Debug only until the owner decides.
     #if DEBUG
     let preserveRawAudio = preferences.preserveRawAudio
+    let measuresBreathing = preferences.apneaSignsEnabled
     #else
     let preserveRawAudio = false
+    let measuresBreathing = false
     #endif
     return LiveRecordingModel(
       capture: capture,
       settings: RecordingSession.Settings(
         sensitivity: preferences.sensitivity, detectSleepTalking: preferences.detectSleepTalking,
-        preserveRawAudio: preserveRawAudio),
+        preserveRawAudio: preserveRawAudio, measuresBreathing: measuresBreathing),
       saveRules: container.saveRules(),
       checkpoints: container.checkpointStore(),
       rawLog: preserveRawAudio ? container.makeRawLogWriter()() : nil,

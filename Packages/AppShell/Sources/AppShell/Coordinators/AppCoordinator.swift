@@ -37,6 +37,7 @@ public final class AppCoordinator {
   /// Resolved at launch, used once the tabs are up.
   private let recoverInterruptedSession: RecoverInterruptedSessionUseCase
   private let measureSnores: MeasureSnoresUseCase
+  private let prunePauseClips: PrunePauseClipsUseCase
   private let enforceStorageLimits: EnforceStorageLimitsUseCase
   private let refreshStaleSummaries: RefreshStaleSummariesUseCase
   private let loadMorningBriefing: LoadMorningBriefingUseCase
@@ -47,6 +48,7 @@ public final class AppCoordinator {
     self.composition = composition
     recoverInterruptedSession = composition.recoverInterruptedSession
     measureSnores = composition.measureSnores
+    prunePauseClips = composition.prunePauseClips
     enforceStorageLimits = composition.enforceStorageLimits
     refreshStaleSummaries = composition.refreshStaleSummaries
     loadMorningBriefing = composition.loadMorningBriefing
@@ -203,13 +205,14 @@ public final class AppCoordinator {
   /// its summary, for Save or Discard (SleepGuard does the same at launch).
   /// Then stored scores made by an older formula are recomputed (before the
   /// briefing, which waits for this task, reads them). Last, in a task the
-  /// briefing doesn't wait for, new clips are measured and the storage limits
-  /// run, as SleepGuard does at launch. An offered night keeps its checkpoint
+  /// briefing doesn't wait for, pause clips no longer needed are deleted, new
+  /// clips are measured and the storage limits run, as SleepGuard does at
+  /// launch. An offered night keeps its checkpoint
   /// until saved or discarded, so its files stay.
   private func offerInterruptedNight() {
     let recover = recoverInterruptedSession
     let refreshScores = refreshStaleSummaries
-    let (measure, enforceLimits) = (measureSnores, enforceStorageLimits)
+    let (prune, measure, enforceLimits) = (prunePauseClips, measureSnores, enforceStorageLimits)
     recovery = Task { [weak self] in
       if let night = await recover() {
         Log.app.notice("Offering a night interrupted before it was saved")
@@ -224,6 +227,7 @@ public final class AppCoordinator {
     }
     maintenance = Task { [recovery] in
       await recovery?.value
+      await prune.runLoggingFailure()
       await measure.runLoggingFailure()
       do {
         try await enforceLimits()

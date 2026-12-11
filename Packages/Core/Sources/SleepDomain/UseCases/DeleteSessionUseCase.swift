@@ -16,7 +16,7 @@ public struct DeleteSessionUseCase: Sendable {
   }
 
   public func callAsFunction(_ id: Night.ID) async throws {
-    let clips = try await sessions.session(id: id).events.compactMap(\.clipFileName)
+    let clips = try await sessions.session(id: id).audioFileNames
     try await sessions.delete(id: id)
     await files.removeFiles(named: clips)
   }
@@ -37,9 +37,16 @@ public struct DeleteSessionsUseCase: Sendable {
   public func callAsFunction(_ ids: [Night.ID]) async throws {
     var clips: [String] = []
     for id in ids {
-      try await clips += sessions.session(id: id).events.compactMap(\.clipFileName)
+      try await clips += sessions.session(id: id).audioFileNames
     }
     try await sessions.delete(ids: ids)
     await files.removeFiles(named: clips)
+  }
+}
+
+extension Night {
+  /// Its event clips and pause clips: what deleting it removes.
+  var audioFileNames: [String] {
+    events.compactMap(\.clipFileName) + (breathing?.clips ?? []).map(\.fileName)
   }
 }

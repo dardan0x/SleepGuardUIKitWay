@@ -210,6 +210,17 @@ extension Container {
     }
   }
 
+  var prunePauseClips: Factory<PrunePauseClipsUseCase> {
+    self {
+      PrunePauseClipsUseCase(
+        sessions: self.sessionRepository(), files: self.sessionFileStore(), preferences: self.preferencesStore())
+    }
+  }
+
+  var loadApneaSigns: Factory<LoadApneaSignsUseCase> {
+    self { LoadApneaSignsUseCase(sessions: self.sessionRepository(), health: self.healthAccess()) }
+  }
+
   var loadSnoringPatterns: Factory<LoadSnoringPatternsUseCase> {
     self { LoadSnoringPatternsUseCase(sessions: self.sessionRepository()) }
   }

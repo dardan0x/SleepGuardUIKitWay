@@ -23,6 +23,9 @@ extension SettingsViewController {
       preserveRawAudio: viewModel.showsDebugRows ? binding(\.preserveRawAudio, preferences) : nil,
       snoringPatterns: viewModel.hasSnoringPatterns
         ? Binding(get: { preferences.snoringPatternsEnabled }, set: { viewModel.setSnoringPatterns($0) })
+        : nil,
+      apneaSigns: viewModel.showsDebugRows
+        ? Binding(get: { preferences.apneaSignsEnabled }, set: { viewModel.setApneaSigns($0) })
         : nil)
   }
 

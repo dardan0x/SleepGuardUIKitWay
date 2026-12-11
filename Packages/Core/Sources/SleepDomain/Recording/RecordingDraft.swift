@@ -13,6 +13,9 @@ public struct RecordingDraft: Sendable, Equatable {
   public internal(set) var recordingGaps: [RecordingGap] = []
   /// Loudest RMS level heard, dBFS. The floor until the first sample.
   public internal(set) var peakDB = Double(AudioLevels.floorDB)
+  /// What was heard of breathing (Sleep Apnea Signs); `nil` when the check
+  /// is off. Updated at each checkpoint and at the stop.
+  public internal(set) var breathing: NightBreathing?
   private(set) var levelSum: Double = 0
   public private(set) var sampleCount = 0
 
@@ -37,7 +40,7 @@ public struct RecordingDraft: Sendable, Equatable {
     Night(
       id: id, start: start, end: max(end, start),
       averageDB: averageDB, peakDB: sampleCount > 0 ? peakDB : 0,
-      events: events, recordingGaps: recordingGaps, endReason: endReason)
+      events: events, recordingGaps: recordingGaps, endReason: endReason, breathing: breathing)
   }
 }
 

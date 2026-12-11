@@ -31,7 +31,8 @@ public protocol AudioCapturePort: AnyObject, Sendable {
   /// pauses the samples briefly. With `rawAudioFileName`, every buffer is also
   /// written to that file in the clips folder (`RawRecording`), and the
   /// spectral score is computed (it is only logged; otherwise it is 0).
-  func start(rawAudioFileName: String?) throws -> AsyncStream<CaptureEvent>
+  /// With `measuresBreathing`, samples carry `breathingDB` (Sleep Apnea Signs).
+  func start(rawAudioFileName: String?, measuresBreathing: Bool) throws -> AsyncStream<CaptureEvent>
   /// Writes the microphone into the clip for event `id` until `closeClip`
   /// or `discardClip`. A clip still open is discarded first.
   func startClip(id: UUID) throws
@@ -45,6 +46,11 @@ public protocol AudioCapturePort: AnyObject, Sendable {
   func compressClip(named name: String) async -> String
   /// Closes the open clip and deletes it.
   func discardClip()
+  /// Saves the microphone from `start` to `end` as a pause clip in the clips
+  /// folder (Sleep Apnea Signs), from the audio kept while breathing is
+  /// measured. Its file name, or `nil` when that audio isn't held (a pause,
+  /// call or route change since `start`). Never touches the event's clip.
+  func savePauseClip(from start: Date, to end: Date, id: UUID) async -> String?
   /// Stops listening for a while, keeping the stream and any open files: no
   /// samples until `resume`. The Snore Interrupter pauses the microphone while
   /// its melody plays, so the app doesn't hear itself.
@@ -60,6 +66,6 @@ public protocol AudioCapturePort: AnyObject, Sendable {
 public extension AudioCapturePort {
   /// Starts listening without keeping the raw audio.
   func start() throws -> AsyncStream<CaptureEvent> {
-    try start(rawAudioFileName: nil)
+    try start(rawAudioFileName: nil, measuresBreathing: false)
   }
 }

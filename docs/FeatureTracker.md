@@ -2,7 +2,7 @@
 
 > Updated by the AI after every task. This is the source of truth for project state.
 
-Last updated: 2026-12-07
+Last updated: 2026-12-11
 
 ---
 
@@ -10,15 +10,15 @@ Last updated: 2026-12-07
 
 | Metric | Count |
 |--------|-------|
-| Features | 16 |
-| Done | 14 |
+| Features | 18 |
+| Done | 16 |
 | In Progress | 2 |
 | Backlog | 0 |
 | Blocked | 0 |
 | — | — |
-| Total Tasks | 91 |
-| Tasks Done | 90 |
-| Tasks In Progress | 1 |
+| Total Tasks | 95 |
+| Tasks Done | 94 |
+| Tasks In Progress | 0 |
 | Tasks Blocked | 0 |
 | Tasks Backlog | 0 |
 | — | — |
@@ -44,9 +44,12 @@ Last updated: 2026-12-07
 | F13 | Architecture review fixes | P0/P1 | Done | 25/25 | ██████████ 100% | [tracker](trackers/f13-architecture-review.md) |
 | F14 | Snapshot tests | P2 | Done (CI on iOS 26.2 unverified) | 1/1 | ██████████ 100% | [tracker](trackers/f14-snapshot-tests.md) |
 | F15 | Snoring Patterns | P1 | Done (phone checks open) | 2/2 | ██████████ 100% | [tracker](trackers/f15-snoring-patterns.md) |
+| F16 | Sleep Apnea Signs | P1 | Done (Debug only) | 3/3 | ██████████ 100% | [tracker](trackers/f16-apnea-signs.md) |
+| F17 | Pause clips in Sleep Apnea Signs | P1 | Done (Debug only; phone night open) | 1/1 | ██████████ 100% | [tracker](trackers/f17-pause-clips.md) |
 
 ## Currently Active
 
+- **F16/F17** — Sleep Apnea Signs with pause clips (Debug only): one real night on a phone with the check on.
 - **F15** — phone checks and the wording review before a release.
 - **F13 device check** — one real night: 20 Hz cadence, a call as a gap, resume after a call, thermal logs.
 - **F9-T4** — README written; the brands' screenshots wait for the UI polish.
@@ -68,6 +71,8 @@ Last updated: 2026-12-07
 
 | Date | Task | Event | Notes |
 |------|------|-------|-------|
+| 2026-12-11 | F17-T1 | Completed | Pause clips: saved while recording, kept at the sign level, pruned, listed and played in the sheet; Shared 0.45.0. Branch `feature/f17/t1-domain` |
+| 2026-12-09 | F16-T1 | Completed | Breathing measured while recording (Debug) and kept on the night; Debug switch in Settings. Needs the shared release with F29-T4. Branch `feature/f16/t1-measure-breathing` |
 | 2026-12-07 | F15-T2 | Completed | Snoring Patterns sheet, card and Settings row in the SleepGuard brand (ADR 0016). Branch `feature/f15/t2-screen` |
 | 2026-12-07 | F15-T1 | Completed | Shared 0.38.0; clip measurements, two use cases; storage limits keep unnamed files while a night is in progress. Branch `feature/f15/t1-domain-adapters` |
 | 2026-12-06 | F13-T26 | Completed | The brand's composition makes the Health port; `BrandConfiguration` is only values (ADR 0006 amended). Branch `feature/f13/t26-brand-health-port` |

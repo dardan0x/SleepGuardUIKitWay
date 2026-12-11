@@ -13,6 +13,7 @@ public final class FakeAudioCapture: AudioCapturePort {
     case closeClip
     case compressClip(String)
     case discardClip
+    case savePauseClip
     case pause
     case resume
     case stop
@@ -21,6 +22,8 @@ public final class FakeAudioCapture: AudioCapturePort {
   public private(set) var calls: [Call] = []
   /// The raw audio file the last `start` was asked to keep.
   public private(set) var rawAudioFileName: String?
+  /// What the last `start` asked for.
+  public private(set) var measuresBreathing = false
   /// Between `pause` and `resume`: a test stops sending samples, as the
   /// microphone would.
   public private(set) var isPaused = false
@@ -29,6 +32,10 @@ public final class FakeAudioCapture: AudioCapturePort {
   public var startError: AudioCaptureError?
   /// When false, `compressClip` fails and returns the raw name.
   public var compresses = true
+  /// When false, `savePauseClip` saves nothing (the audio isn't held).
+  public var savesPauseClips = true
+  /// The spans asked for by `savePauseClip`, in order.
+  public private(set) var pauseClipRequests: [ClosedRange<Date>] = []
   private var continuation: AsyncStream<CaptureEvent>.Continuation?
   private var openClip: UUID?
 
@@ -46,9 +53,10 @@ public final class FakeAudioCapture: AudioCapturePort {
     calls.append(.coolDown)
   }
 
-  public func start(rawAudioFileName: String?) throws -> AsyncStream<CaptureEvent> {
+  public func start(rawAudioFileName: String?, measuresBreathing: Bool) throws -> AsyncStream<CaptureEvent> {
     calls.append(.start)
     self.rawAudioFileName = rawAudioFileName
+    self.measuresBreathing = measuresBreathing
     if let startError { throw startError }
     let (stream, continuation) = AsyncStream.makeStream(of: CaptureEvent.self)
     self.continuation = continuation
@@ -93,6 +101,13 @@ public final class FakeAudioCapture: AudioCapturePort {
   public func discardClip() {
     calls.append(.discardClip)
     openClip = nil
+  }
+
+  /// `pause-<id>.m4a`.
+  public func savePauseClip(from start: Date, to end: Date, id: UUID) async -> String? {
+    calls.append(.savePauseClip)
+    pauseClipRequests.append(start...end)
+    return savesPauseClips ? "pause-\(id.uuidString).m4a" : nil
   }
 
   public func pause() {

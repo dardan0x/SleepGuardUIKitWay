@@ -32,7 +32,8 @@ struct SettingsFactory {
       requestMicrophone: { [capture = container.makeAudioCapture()()] in await capture.requestPermission() },
       notifications: device.notifications,
       requestNotifications: device.requestNotifications,
-      showsDebugRows: showsDebugRows)
+      showsDebugRows: showsDebugRows,
+      prunePauseClips: { [prune = container.prunePauseClips()] in await prune.runLoggingFailure() })
     return SettingsViewController(
       viewModel: SettingsViewModel(dependencies: dependencies, routes: routes),
       theme: container.theme(),

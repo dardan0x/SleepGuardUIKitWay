@@ -92,7 +92,9 @@ public final class StatisticsViewController: ScreenController {
             viewModel.showStagesInfo(stages)
           }
         }
-        if viewModel.hasSnoringPatterns {
+        if viewModel.hasApneaSigns {
+          SleepApneaSignsCard { viewModel.showApneaSigns() }
+        } else if viewModel.hasSnoringPatterns {
           SnoringPatternsCard { viewModel.showSnoringPatterns() }
         }
       }

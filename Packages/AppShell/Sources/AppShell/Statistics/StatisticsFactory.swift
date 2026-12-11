@@ -33,6 +33,29 @@ struct StatisticsFactory {
       chrome: ScreenChrome(hidesNavigationBar: true))
   }
 
+  /// The sheet draws its own title and close button: no bar.
+  func makeApneaSigns(routes: ApneaSignsRoutes) -> UIViewController {
+    let measure = container.measureSnores()
+    let snoring = SnoringPatternsViewModel(
+      dependencies: SnoringPatternsDependencies(
+        preferences: container.preferencesStore(), loadPatterns: container.loadSnoringPatterns(),
+        measureSnores: { await measure.runLoggingFailure() }),
+      routes: SnoringPatternsRoutes(close: routes.close))
+    var requestBreathingAccess: (@MainActor () async -> Void)?
+    if let health = container.healthAccess() {
+      requestBreathingAccess = { await health.requestBreathingAuthorization() }
+    }
+    let prune = container.prunePauseClips()
+    let files = container.sessionFileStore()
+    let dependencies = ApneaSignsDependencies(
+      preferences: container.preferencesStore(), loadSigns: container.loadApneaSigns(),
+      requestBreathingAccess: requestBreathingAccess, prunePauseClips: { await prune.runLoggingFailure() },
+      clipURL: { files.url(forFileNamed: $0) }, makePlayer: container.makeClipPlayer())
+    return ApneaSignsViewController(
+      viewModel: ApneaSignsViewModel(dependencies: dependencies, snoring: snoring, routes: routes),
+      theme: container.theme(), chrome: ScreenChrome(hidesNavigationBar: true))
+  }
+
   func makeTrends() -> UIViewController {
     TrendsViewController(
       viewModel: NightsViewModel(dependencies: dependencies), theme: container.theme(),

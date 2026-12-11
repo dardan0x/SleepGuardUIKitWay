@@ -18,7 +18,7 @@ public struct DiscardRecordingUseCase: Sendable {
   /// `nil`: nothing was recorded (the microphone never started).
   public func callAsFunction(_ night: Night?) async {
     if let night {
-      await files.removeFiles(named: night.events.compactMap(\.clipFileName))
+      await files.removeFiles(named: night.audioFileNames)
     }
     await checkpoints.clear()
   }

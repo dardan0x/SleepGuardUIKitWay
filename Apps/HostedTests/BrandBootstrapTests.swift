@@ -42,6 +42,8 @@ struct BrandBootstrapTests {
       "clipSnoreSource": { container.clipSnoreSource() },
       "measureSnores": { container.measureSnores() },
       "loadSnoringPatterns": { container.loadSnoringPatterns() },
+      "prunePauseClips": { container.prunePauseClips() },
+      "loadApneaSigns": { container.loadApneaSigns() },
       "deleteAllData": { container.deleteAllData() },
       "discardRecording": { container.discardRecording() },
       "recoverInterruptedSession": { container.recoverInterruptedSession() },
