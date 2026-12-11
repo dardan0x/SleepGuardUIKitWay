@@ -10,7 +10,10 @@ import SleepCore
 /// caches its score. A night shorter than the `SaveRules` minimum is refused.
 /// The checkpoint is cleared only after the save succeeds. Then, if the
 /// person turned it on and the brand has Apple Health, the night is written
-/// there too (a failure there doesn't undo the save).
+/// there too (a failure there doesn't undo the save). A night keeps its pause
+/// clips (Sleep Apnea Signs) only if it reached the sign level, and then only
+/// the longest few (SleepCore's `PauseClips`); the others become files no
+/// night names, which the storage sweep removes.
 public struct CommitSessionUseCase: Sendable {
   public enum Failure: Error, Equatable {
     case tooShort
@@ -41,6 +44,12 @@ public struct CommitSessionUseCase: Sendable {
 
   public func callAsFunction(_ night: Night) async throws {
     guard saveRules.isLongEnough(night.duration) else { throw Failure.tooShort }
+    var night = night
+    if var breathing = night.breathing, let clips = breathing.clips {
+      let kept = PauseClips.kept(clips, of: night)
+      breathing.clips = kept.isEmpty ? nil : kept
+      night.breathing = breathing
+    }
     let summary = night.summary(using: scoreConfig)
     try await sessions.save(night, summary: summary, scoreVersion: SleepScore.cacheVersion(for: scoreConfig))
     await checkpoints.clear()

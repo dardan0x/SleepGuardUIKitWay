@@ -64,6 +64,15 @@ public actor RecordingSession {
   /// Pauses in the sound of breathing; `nil` when the check is off. Fed every
   /// buffer, not the 20 Hz samples.
   private var breathingFinder: BreathingPauseFinder?
+  /// Clips of the pauses the finder confirmed, at most
+  /// `PauseClips.pendingPerNight`. Which stay is decided when the night is
+  /// saved (`CommitSessionUseCase`); a clip left out is a file no night
+  /// names, which the storage sweep removes. Their own audio: the event's
+  /// clip and detection never see them.
+  private var pauseClips: [PauseClip] = []
+  /// Pauses already sent to be saved.
+  private var handledPauses = 0
+  private var pauseClipSaves: [Task<Void, Never>] = []
   private let classifier: LiveSampleClassifier
   private let engine: DetectionEngine
   private let messages: AsyncStream<DetectionEngine.Message>
@@ -164,6 +173,10 @@ public actor RecordingSession {
       await compression.value
     }
     compressions = []
+    for save in pauseClipSaves {
+      await save.value
+    }
+    pauseClipSaves = []
     if let rawLog { enqueueRaw(rawSamples) }
     rawSamples = []
     await flushWrites()
@@ -184,6 +197,7 @@ public actor RecordingSession {
     case let .sample(reading):
       if let level = reading.breathingDB {
         breathingFinder?.add(level: level, at: reading.time.timeIntervalSince(draft.start))
+        if let pauses = breathingFinder?.result.pauses { savePauseClips(pauses, now: reading.time) }
       }
       for sample in decimator.add(reading, at: reading.time) {
         await receiveDecimated(CaptureSample(
@@ -325,10 +339,30 @@ public actor RecordingSession {
     }
   }
 
-  /// Puts what the finder has found so far on the draft.
+  /// Puts what the finder has found so far on the draft, with the pause
+  /// clips saved so far.
   private func storeBreathing() {
     guard let breathingFinder else { return }
-    draft.breathing = breathingFinder.result
+    var breathing = breathingFinder.result
+    breathing.clips = pauseClips.isEmpty ? nil : pauseClips
+    draft.breathing = breathing
+  }
+
+  /// Saves each new pause once the breathing after it has been recorded.
+  private func savePauseClips(_ pauses: [NightBreathing.Span], now: Date) {
+    while handledPauses < pauses.count {
+      let pause = pauses[handledPauses]
+      let span = PauseClips.span(of: pause)
+      let end = draft.start.addingTimeInterval(span.end)
+      guard end <= now else { return }
+      handledPauses += 1
+      let start = draft.start.addingTimeInterval(span.start)
+      let capture = capture
+      pauseClipSaves.append(Task {
+        guard let name = await capture.savePauseClip(from: start, to: end, id: UUID()) else { return }
+        pauseClips = PauseClips.adding(PauseClip(pause: pause, fileName: name), to: pauseClips).pending
+      })
+    }
   }
 
   private func writeCheckpoints() async {

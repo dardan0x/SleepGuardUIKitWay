@@ -10,10 +10,10 @@ import Testing
 @MainActor
 struct ApneaSignsViewModelTests {
   private func viewModel(
-    _ store: FakePreferencesStore, health: FakeHealthAccess? = nil,
+    _ store: FakePreferencesStore, health: FakeHealthAccess? = nil, sessions: FakeSessionRepository = FakeSessionRepository(),
+    files: FakeSessionFileStore = FakeSessionFileStore(), player: FakeClipPlayer = FakeClipPlayer(),
     share: @escaping @MainActor (ApneaSignsReport) -> Void = { _ in }) -> ApneaSignsViewModel
   {
-    let sessions = FakeSessionRepository()
     let snoring = SnoringPatternsViewModel(
       dependencies: SnoringPatternsDependencies(
         preferences: store, loadPatterns: LoadSnoringPatternsUseCase(sessions: sessions), measureSnores: {}),
@@ -23,7 +23,9 @@ struct ApneaSignsViewModelTests {
     return ApneaSignsViewModel(
       dependencies: ApneaSignsDependencies(
         preferences: store, loadSigns: LoadApneaSignsUseCase(sessions: sessions, health: health),
-        requestBreathingAccess: request),
+        requestBreathingAccess: request,
+        prunePauseClips: { try? await PrunePauseClipsUseCase(sessions: sessions, files: files, preferences: store)() },
+        clipURL: { URL(fileURLWithPath: "/clips/\($0)") }, makePlayer: { player }),
       snoring: snoring, routes: ApneaSignsRoutes(close: {}, share: share))
   }
 
@@ -61,6 +63,56 @@ struct ApneaSignsViewModelTests {
     await viewModel.working?.value
     #expect(viewModel.state == .off)
     #expect(await store.preferences.apneaSignsEnabled == false)
+  }
+
+  // MARK: - Pause clips
+
+  /// A recent night with two kept pause clips.
+  private func nightWithClips() -> Night {
+    let start = Date().addingTimeInterval(-24 * 3600)
+    let pauses: [NightBreathing.Span] = [.init(start: 600, end: 625), .init(start: 1200, end: 1220)]
+    return Night(
+      start: start, end: start.addingTimeInterval(8 * 3600),
+      breathing: NightBreathing(
+        version: BreathingPauseFinder.version, heard: [.init(start: 0, end: 4 * 3600)], pauses: pauses,
+        clips: [PauseClip(pause: pauses[0], fileName: "pause-a.m4a"), PauseClip(pause: pauses[1], fileName: "pause-b.m4a")]))
+  }
+
+  @Test func theReportListsPauseClipsThatPlayOneAtATime() async {
+    let night = nightWithClips()
+    let player = FakeClipPlayer(durations: ["pause-a.m4a": 38, "pause-b.m4a": 33])
+    let viewModel = viewModel(
+      store { $0.apneaSignsEnabled = true }, sessions: FakeSessionRepository([night]), player: player)
+    viewModel.load()
+    await viewModel.working?.value
+    #expect(viewModel.pauseClips.map(\.fileName) == ["pause-a.m4a", "pause-b.m4a"])
+    #expect(viewModel.pauseClips.first?.start == night.start.addingTimeInterval(600))
+
+    viewModel.toggleClip("pause-a.m4a")
+    #expect(viewModel.playingClip == "pause-a.m4a")
+    #expect(player.calls == [.load("pause-a.m4a"), .play(from: 0, for: 38)])
+    viewModel.toggleClip("pause-b.m4a")
+    #expect(viewModel.playingClip == "pause-b.m4a")
+    player.finish()
+    #expect(viewModel.playingClip == nil)
+    viewModel.toggleClip("pause-a.m4a")
+    viewModel.toggleClip("pause-a.m4a")
+    #expect(viewModel.playingClip == nil)
+  }
+
+  @Test func turningOffDeletesThePauseClips() async {
+    let night = nightWithClips()
+    let sessions = FakeSessionRepository([night])
+    let files = FakeSessionFileStore()
+    let store = store { $0.apneaSignsEnabled = true }
+    let viewModel = viewModel(store, sessions: sessions, files: files)
+    viewModel.load()
+    await viewModel.working?.value
+    viewModel.turnOff()
+    await viewModel.working?.value
+    #expect(viewModel.pauseClips.isEmpty)
+    #expect(await files.removed.sorted() == ["pause-a.m4a", "pause-b.m4a"])
+    #expect(await sessions.sessions[night.id]?.breathing?.clips == nil)
   }
 
   @Test func theChosenPartIsStored() async {

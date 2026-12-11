@@ -100,7 +100,7 @@ public struct EnforceStorageLimitsUseCase: Sendable {
         bytes += size
       }
     }
-    if !night.clipFileNames.isEmpty {
+    if !night.clipFileNames.isEmpty || !night.pauseClipFileNames.isEmpty {
       try await sessions.removeClips(of: night.id)
     }
     await files.removeFiles(named: existing)

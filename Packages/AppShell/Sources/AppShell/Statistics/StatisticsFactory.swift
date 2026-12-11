@@ -45,9 +45,12 @@ struct StatisticsFactory {
     if let health = container.healthAccess() {
       requestBreathingAccess = { await health.requestBreathingAuthorization() }
     }
+    let prune = container.prunePauseClips()
+    let files = container.sessionFileStore()
     let dependencies = ApneaSignsDependencies(
       preferences: container.preferencesStore(), loadSigns: container.loadApneaSigns(),
-      requestBreathingAccess: requestBreathingAccess)
+      requestBreathingAccess: requestBreathingAccess, prunePauseClips: { await prune.runLoggingFailure() },
+      clipURL: { files.url(forFileNamed: $0) }, makePlayer: container.makeClipPlayer())
     return ApneaSignsViewController(
       viewModel: ApneaSignsViewModel(dependencies: dependencies, snoring: snoring, routes: routes),
       theme: container.theme(), chrome: ScreenChrome(hidesNavigationBar: true))
