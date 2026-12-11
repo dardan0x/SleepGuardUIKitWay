@@ -39,13 +39,17 @@ public protocol SessionRepositoryPort: Sendable {
   /// each change. Ends when the caller stops iterating.
   func observeSummaries() async -> AsyncStream<[NightSummary]>
 
-  /// Every night's start and clip files, oldest first: what the storage
-  /// limits measure. Reads no other event data.
+  /// Every night's start and clip files (pause clips too), oldest first:
+  /// what the storage limits measure. Reads no other event data.
   func nightFiles() async throws -> [NightFiles]
 
-  /// Forgets the night's clips: its events keep everything else. Throws
-  /// `SessionError.notFound`.
+  /// Forgets the night's clips, its pause clips included: its events keep
+  /// everything else. Throws `SessionError.notFound`.
   func removeClips(of id: Night.ID) async throws
+
+  /// Takes these pause clips off every night that has them (Sleep Apnea
+  /// Signs); the rest of its breathing stays.
+  func removePauseClips(named names: Set<String>) async throws
 
   /// Snoring clips from `since` on that have no current measurement, newest first.
   func clipsToMeasure(since: Date) async throws -> [ClipToMeasure]

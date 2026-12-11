@@ -13,6 +13,7 @@ public final class FakeAudioCapture: AudioCapturePort {
     case closeClip
     case compressClip(String)
     case discardClip
+    case savePauseClip
     case pause
     case resume
     case stop
@@ -31,6 +32,10 @@ public final class FakeAudioCapture: AudioCapturePort {
   public var startError: AudioCaptureError?
   /// When false, `compressClip` fails and returns the raw name.
   public var compresses = true
+  /// When false, `savePauseClip` saves nothing (the audio isn't held).
+  public var savesPauseClips = true
+  /// The spans asked for by `savePauseClip`, in order.
+  public private(set) var pauseClipRequests: [ClosedRange<Date>] = []
   private var continuation: AsyncStream<CaptureEvent>.Continuation?
   private var openClip: UUID?
 
@@ -96,6 +101,13 @@ public final class FakeAudioCapture: AudioCapturePort {
   public func discardClip() {
     calls.append(.discardClip)
     openClip = nil
+  }
+
+  /// `pause-<id>.m4a`.
+  public func savePauseClip(from start: Date, to end: Date, id: UUID) async -> String? {
+    calls.append(.savePauseClip)
+    pauseClipRequests.append(start...end)
+    return savesPauseClips ? "pause-\(id.uuidString).m4a" : nil
   }
 
   public func pause() {

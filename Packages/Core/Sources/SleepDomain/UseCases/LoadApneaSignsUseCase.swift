@@ -28,4 +28,30 @@ public struct LoadApneaSignsUseCase: Sendable {
       stages: { night in (try? await health?.stages(from: night.start, to: night.end)) ?? [] },
       apple: { from, to in await health?.breathingData(from: from, to: to) ?? .none })
   }
+
+  /// The newest kept pause clips in the window, newest night first: a few to
+  /// listen to, not every night's.
+  public func pauseClips(limit: Int = 6) async throws -> [NightPauseClip] {
+    let nights = try await sessions.measuredNights(since: ApneaSigns.windowStart(now: now())).map(\.night)
+    return Array(nights.reversed().lazy.flatMap { night in
+      (night.breathing?.clips ?? []).map {
+        NightPauseClip(fileName: $0.fileName, start: night.start.addingTimeInterval($0.pause.start), duration: $0.pause.duration)
+      }
+    }.prefix(limit))
+  }
+}
+
+/// A kept pause clip, as the sheet lists it.
+public struct NightPauseClip: Equatable, Sendable {
+  public let fileName: String
+  /// When the pause began.
+  public let start: Date
+  /// How long the quiet lasted.
+  public let duration: TimeInterval
+
+  public init(fileName: String, start: Date, duration: TimeInterval) {
+    self.fileName = fileName
+    self.start = start
+    self.duration = duration
+  }
 }

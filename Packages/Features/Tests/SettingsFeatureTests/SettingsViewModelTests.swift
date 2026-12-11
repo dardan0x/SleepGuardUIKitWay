@@ -11,7 +11,8 @@ import Testing
 struct SettingsViewModelTests {
   private func viewModel(
     _ store: FakePreferencesStore, health: (any HealthAccessPort)? = nil,
-    measureSnores: (@MainActor () async -> Void)? = nil) -> SettingsViewModel
+    measureSnores: (@MainActor () async -> Void)? = nil,
+    prunePauseClips: @escaping @MainActor () async -> Void = {}) -> SettingsViewModel
   {
     let sessions = FakeSessionRepository()
     let files = FakeSessionFileStore()
@@ -24,7 +25,8 @@ struct SettingsViewModelTests {
         measureSnores: measureSnores,
         deleteAllData: DeleteAllDataUseCase(sessions: sessions, files: files, checkpoints: checkpoints),
         version: "1.0", microphone: { .granted }, requestMicrophone: { true },
-        notifications: { .granted }, requestNotifications: { true }, showsDebugRows: false),
+        notifications: { .granted }, requestNotifications: { true }, showsDebugRows: false,
+        prunePauseClips: prunePauseClips),
       routes: SettingsRoutes(openProfile: {}, openSystemSettings: {}, rateApp: nil, addSampleNights: nil))
   }
 
@@ -37,6 +39,19 @@ struct SettingsViewModelTests {
     await viewModel.working?.value
     #expect(await store.preferences.maxDays == 20)
     #expect(viewModel.preferences?.maxDays == 20)
+  }
+
+  @Test func apneaSignsOffIsSavedBeforeThePauseClipsGo() async {
+    let store = FakePreferencesStore()
+    var seen: [Bool] = []
+    let viewModel = viewModel(store, prunePauseClips: { await seen.append(store.preferences.apneaSignsEnabled) })
+    await viewModel.load()
+    viewModel.setApneaSigns(true)
+    await viewModel.working?.value
+    #expect(seen.isEmpty)
+    viewModel.setApneaSigns(false)
+    await viewModel.working?.value
+    #expect(seen == [false])
   }
 
   @Test func snoringPatternsIsSavedBeforeMeasuring() async {

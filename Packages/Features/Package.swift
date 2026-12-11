@@ -26,7 +26,7 @@ let package = Package(
   dependencies: [
     .package(path: "../Core"),
     .package(path: "../Presentation"),
-    .package(url: "https://github.com/dardan0x/SleepGuardShared.git", exact: "0.44.0"),
+    .package(url: "https://github.com/dardan0x/SleepGuardShared.git", exact: "0.45.0"),
   ],
   targets: [
     .target(

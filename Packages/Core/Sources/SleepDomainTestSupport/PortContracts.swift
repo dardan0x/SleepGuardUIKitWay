@@ -84,6 +84,23 @@ public enum PortContracts {
         "a measurement comes back equal, on its event")
       try await check(store.measuredNights(since: newer.start).map(\.night.id) == [newer.id], "nights before `since` are left out")
 
+      // Pause clips (Sleep Apnea Signs).
+      let kept = PauseClip(pause: .init(start: 100, end: 120), fileName: "pause-a.m4a")
+      let other = PauseClip(pause: .init(start: 200, end: 230), fileName: "pause-b.m4a")
+      let breathing = Night(
+        start: start.addingTimeInterval(-86400), end: start.addingTimeInterval(-86400 + 3600),
+        breathing: NightBreathing(version: "2", heard: [], pauses: [kept.pause, other.pause], clips: [kept, other]))
+      try await store.save(breathing, summary: breathing.summary(), scoreVersion: "1")
+      try await check(
+        store.nightFiles().first { $0.id == breathing.id }?.pauseClipFileNames == ["pause-a.m4a", "pause-b.m4a"],
+        "nightFiles lists pause clips")
+      try await store.removePauseClips(named: ["pause-a.m4a"])
+      try await check(store.session(id: breathing.id).breathing?.clips == [other], "removePauseClips takes only those")
+      try await check(store.session(id: breathing.id).breathing?.pauses.count == 2, "removePauseClips keeps the pauses")
+      try await store.removeClips(of: breathing.id)
+      try await check(store.session(id: breathing.id).breathing?.clips == nil, "removeClips forgets pause clips too")
+      try await store.delete(id: breathing.id)
+
       // Clips, then deletion.
       try await store.removeClips(of: older.id)
       let clipless = try await store.session(id: older.id)
